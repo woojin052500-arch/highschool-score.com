@@ -30,12 +30,11 @@ export default function RootLayout({
         <meta name="google-site-verification" content="VwtFwCCnx_c7pYqv9vXz3s2cKVrRGEqmRCiN-cgwUOY" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {/* 애드센스 스크립트 */}
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9174857836074549"
-          strategy="afterInteractive"
           crossOrigin="anonymous"
+          strategy="afterInteractive" // 페이지 로드 후 부드럽게 광고 실행
         />
         {children}
       </body>
