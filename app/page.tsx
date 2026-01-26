@@ -47,7 +47,7 @@ export default function Home() {
         
         {/* 사이트 제목 */}
         <div className="text-center space-y-2">
-          <h1 className="text-4xl font-black text-indigo-700 tracking-tight">PASS METER</h1>
+          <h1 className="text-4xl font-black text-indigo-700 tracking-tight">특목고 합격률 계산기</h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">High School Admission Analyzer</p>
         </div>
 
