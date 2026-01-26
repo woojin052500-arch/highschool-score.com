@@ -1,176 +1,215 @@
 "use client";
 
-import { useState } from 'react';
-import Head from 'next/head';
-import Script from 'next/script';
-import { schools } from '../data/school'; // 기존 school.tsx 데이터 사용
-import {
-  calculateScore,
-  calculateAcceptanceProbability,
-  GradeSemesterInput,
-} from '../lib/calculateScore';
+import { useState, useMemo } from 'react';
+import { schools } from '../data/school'; 
+import { calculateScore, calculateAcceptanceProbability, GradeSemesterInput } from '../lib/calculateScore';
 
 export default function Home() {
+  // 학기 및 과목 정의
   const semesters: (keyof GradeSemesterInput)[] = [
     '1학년 1학기', '1학년 2학기', '2학년 1학기', '2학년 2학기', '3학년 1학기', '3학년 2학기'
   ];
 
   const subjects = [
-    { id: 'korean', name: '국어' },
-    { id: 'english', name: '영어' },
-    { id: 'math', name: '수학' },
-    { id: 'science', name: '과학' },
-    { id: 'social', name: '사회' }
+    { id: 'korean', name: '국어' }, { id: 'english', name: '영어' },
+    { id: 'math', name: '수학' }, { id: 'science', name: '과학' }, { id: 'social', name: '사회' }
   ] as const;
 
   // 상태 관리
   const [calcType, setCalcType] = useState<'과학고' | '외고'>('과학고');
-  const [selectedSchoolId, setSelectedSchoolId] = useState(schools.find(s => s.type === '과학고')?.id || '');
+  const [selectedSchoolId, setSelectedSchoolId] = useState('');
   const [grades, setGrades] = useState<GradeSemesterInput>(
     semesters.reduce((acc, sem) => ({
-      ...acc,
-      [sem]: { korean: 0, math: 0, english: 0, science: 0, social: 0 }
+      ...acc, [sem]: { korean: 0, math: 0, english: 0, science: 0, social: 0 }
     }), {} as GradeSemesterInput)
   );
   const [result, setResult] = useState<{ score: number; probability: number } | null>(null);
 
-  // 입력 변경 함수
-  function handleChange(sem: keyof GradeSemesterInput, subject: string, val: number) {
-    setGrades(prev => ({
-      ...prev,
-      [sem]: { ...prev[sem], [subject]: val },
-    }));
-  }
+  // 선택된 학교 객체 찾기
+  const selectedSchool = useMemo(() => 
+    schools.find(s => s.id === selectedSchoolId), [selectedSchoolId]
+  );
 
-  // 계산 함수
+  // 탭 변경 시 리스트 필터링
+  const filteredSchools = schools.filter(s => s.type === calcType);
+
+  // 계산 실행 함수
   function handleCalculate() {
-    const school = schools.find(s => s.id === selectedSchoolId);
-    if (!school) return;
-    const score = calculateScore(school, grades);
-    const probability = calculateAcceptanceProbability(school, score);
+    if (!selectedSchool) return;
+    const score = calculateScore(selectedSchool, grades);
+    const probability = calculateAcceptanceProbability(selectedSchool, score);
     setResult({ score, probability });
   }
 
-  const filteredSchools = schools.filter(s => s.type === calcType);
-
   return (
-    <>
-      <Head>
-        <title>특목고 점수&합격률 계산기</title>
-      </Head>
+    <main className="min-h-screen bg-slate-50 py-12 px-4 text-slate-900 font-sans">
+      <div className="max-w-2xl mx-auto space-y-8">
+        
+        {/* 사이트 제목 */}
+        <div className="text-center space-y-2">
+          <h1 className="text-4xl font-black text-indigo-700 tracking-tight">PASS METER</h1>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">High School Admission Analyzer</p>
+        </div>
 
-      <main className="min-h-screen bg-gray-50 py-10 px-4 font-sans">
-        <div className="max-w-2xl mx-auto space-y-8">
-          
-          {/* 타이틀 */}
-          <div className="text-center">
-            <h1 className="text-3xl font-black text-blue-700">High School Score</h1>
-            <p className="text-gray-500 mt-2 text-sm">성적을 입력하고 합격 확률을 확인하세요</p>
+        {/* 1. 사용법 안내 섹션 */}
+        <section className="bg-indigo-600 rounded-[2rem] p-7 text-white shadow-xl shadow-indigo-100 transition-all hover:scale-[1.01]">
+          <h2 className="text-xl font-bold mb-4 flex items-center">
+            <span className="mr-2">💡</span> 서비스 사용법
+          </h2>
+          <div className="space-y-3 text-indigo-50 text-sm leading-relaxed font-medium">
+            <p className="flex items-start"><span className="mr-2 text-indigo-300 font-bold">01.</span> 상단 탭에서 본인이 지망하는 학교의 유형(과학고/외고)을 선택하세요.</p>
+            <p className="flex items-start"><span className="mr-2 text-indigo-300 font-bold">02.</span> 12개 명문 특목고 리스트 중 분석을 원하는 학교를 클릭하세요.</p>
+            <p className="flex items-start"><span className="mr-2 text-indigo-300 font-bold">03.</span> 아래 성적 입력 섹션에서 각 학기별 성취도를 숫자로 입력하세요.</p>
+            <p className="flex items-start"><span className="mr-2 text-indigo-300 font-bold">04.</span> 학교별 고유 가중치가 적용된 합격 리포트를 실시간으로 확인하세요.</p>
           </div>
+        </section>
 
-          {/* 1. 과학고/외고 선택 탭 */}
-          <div className="flex p-1 bg-gray-200 rounded-2xl shadow-inner">
+        {/* 2. 학교 유형 선택 탭 */}
+        <div className="flex p-1.5 bg-slate-200 rounded-2xl shadow-inner">
+          {(['과학고', '외고'] as const).map((type) => (
             <button
-              onClick={() => { setCalcType('과학고'); setSelectedSchoolId(schools.find(s => s.type === '과학고')?.id || ''); }}
-              className={`flex-1 py-4 rounded-xl font-bold transition-all ${calcType === '과학고' ? 'bg-white text-blue-600 shadow-md' : 'text-gray-500 hover:text-gray-700'}`}
+              key={type}
+              onClick={() => { setCalcType(type); setSelectedSchoolId(''); setResult(null); }}
+              className={`flex-1 py-4 rounded-xl font-black transition-all duration-300 ${
+                calcType === type ? "bg-white text-indigo-600 shadow-md" : "text-slate-500 hover:text-slate-600"
+              }`}
             >
-              과학고 계산기
+              {type} 계산기
             </button>
-            <button
-              onClick={() => { setCalcType('외고'); setSelectedSchoolId(schools.find(s => s.type === '외고')?.id || ''); }}
-              className={`flex-1 py-4 rounded-xl font-bold transition-all ${calcType === '외고' ? 'bg-white text-blue-600 shadow-md' : 'text-gray-500 hover:text-gray-700'}`}
-            >
-              외고 계산기
-            </button>
-          </div>
+          ))}
+        </div>
 
-          {/* 2. 학교 선택 섹션 */}
-          <section className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-            <label className="block text-sm font-bold text-gray-700 mb-3 ml-1">학교 선택</label>
+        {/* 3. 학교 선택 및 상세 정보 카드 */}
+        <section className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm space-y-6">
+          <div>
+            <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Target School Selection</label>
             <select
-              className="w-full p-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white text-black"
+              className="w-full p-4 rounded-2xl border-2 border-slate-100 focus:border-indigo-500 outline-none transition-all bg-slate-50 font-bold text-slate-700"
               value={selectedSchoolId}
-              onChange={e => setSelectedSchoolId(e.target.value)}
+              onChange={e => { setSelectedSchoolId(e.target.value); setResult(null); }}
             >
-              {filteredSchools.map(s => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
+              <option value="">분석할 학교를 선택해 주세요 (총 12개교)</option>
+              {filteredSchools.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
-          </section>
+          </div>
 
-          {/* 3. 성적 입력 (회색 영역) */}
-          <section className="bg-gray-100 p-6 rounded-3xl space-y-6">
-            <div className="flex justify-between items-center px-2 border-b border-gray-200 pb-3 text-gray-800 font-bold">
-              <span>학기별 성적 입력</span>
-              <span className="text-xs text-gray-400 font-normal">국 | 영 | 수 | 과 | 사</span>
-            </div>
-
-            <div className="space-y-4">
-              {semesters.map(sem => (
-                <div key={sem} className="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-gray-100">
-                  <h3 className="text-sm font-black text-blue-600 ml-1">{sem}</h3>
-                  <div className="grid grid-cols-5 gap-2">
-                    {subjects.map(subj => (
-                      <div key={subj.id} className="flex flex-col items-center">
-                        <span className="text-[10px] text-gray-400 mb-1">{subj.name}</span>
-                        <input
-                          type="number"
-                          placeholder="0"
-                          className="w-full p-2 border border-gray-200 rounded-lg text-center text-sm focus:ring-1 focus:ring-blue-400 outline-none text-black bg-gray-50"
-                          onChange={e => handleChange(sem, subj.id, Number(e.target.value))}
-                        />
-                      </div>
-                    ))}
-                  </div>
+          {selectedSchool && (
+            <div className="p-6 bg-slate-900 rounded-3xl text-white animate-in fade-in slide-in-from-top-3 duration-500 shadow-2xl">
+              <div className="flex justify-between items-center mb-5">
+                <h3 className="text-2xl font-black text-indigo-300">{selectedSchool.name}</h3>
+                <div className="flex gap-2">
+                  <span className="bg-slate-800 px-3 py-1 rounded-full text-[10px] font-bold text-slate-400 border border-slate-700 uppercase">{selectedSchool.type}</span>
                 </div>
-              ))}
-            </div>
-          </section>
-
-          {/* 4. 계산 버튼 */}
-          <button
-            onClick={handleCalculate}
-            className="w-full py-5 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl font-black text-xl hover:shadow-xl transition-all active:scale-95 shadow-lg"
-          >
-            점수 계산 및 합격률 확인
-          </button>
-
-          {/* 결과 카드 */}
-          {result && (
-            <div className="p-8 rounded-3xl shadow-2xl bg-white border-2 border-blue-100 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <h3 className="font-black text-2xl mb-4 text-gray-900 text-center">
-                {schools.find(s => s.id === selectedSchoolId)?.name} 분석 결과
-              </h3>
-              <div className="space-y-4">
-                <div className="flex justify-between text-lg">
-                  <span className="text-gray-600">내신 점수</span>
-                  <span className="font-bold text-blue-600">{result.score}점</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div className="space-y-3">
+                  <p className="flex items-center"><span className="w-20 font-bold text-slate-500 text-[10px] uppercase tracking-tighter">Location</span> <span className="font-medium text-slate-200">{selectedSchool.location}</span></p>
+                  <p className="flex items-center"><span className="w-20 font-bold text-slate-500 text-[10px] uppercase tracking-tighter">Students</span> <span className="font-medium text-slate-200">{selectedSchool.studentCount}</span></p>
+                  <p className="flex items-center"><span className="w-20 font-bold text-slate-500 text-[10px] uppercase tracking-tighter">History</span> <span className="font-medium text-slate-200">{selectedSchool.history}</span></p>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-lg">
-                    <span className="text-gray-600">합격 확률</span>
-                    <span className={`font-bold ${result.probability >= 80 ? 'text-green-500' : result.probability >= 50 ? 'text-yellow-500' : 'text-red-500'}`}>
-                      {result.probability}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-1000 ${
-                        result.probability >= 80 ? 'bg-green-500' : result.probability >= 50 ? 'bg-yellow-400' : 'bg-red-500'
-                      }`}
-                      style={{ width: `${result.probability}%` }}
-                    />
-                  </div>
+                <div className="pt-4 md:pt-0 md:pl-6 md:border-l md:border-slate-800">
+                  <p className="text-xs leading-relaxed text-slate-400 italic">
+                    "{selectedSchool.description}"
+                  </p>
                 </div>
               </div>
             </div>
           )}
+        </section>
 
-          <footer className="text-center text-gray-400 text-xs py-10 border-t border-gray-100">
-            © {new Date().getFullYear()} 염우진 · 특목고 점수 계산기
-          </footer>
-        </div>
-      </main>
-    </>
+        {/* 4. 성적 입력 (회색 컨테이너 배경) */}
+        <section className="bg-slate-200/50 p-6 rounded-[3rem] space-y-6 border border-slate-200">
+          <div className="flex justify-between items-center px-2">
+            <h3 className="font-black text-slate-700 text-lg">기록부 성적 입력</h3>
+            <span className="text-[9px] bg-slate-300 px-2.5 py-1 rounded-full font-black text-slate-500 uppercase tracking-widest">Dashboard</span>
+          </div>
+
+          <div className="space-y-4">
+            {semesters.map(sem => (
+              <div key={sem} className="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 hover:border-indigo-200 transition-all group">
+                <h4 className="text-[10px] font-black text-indigo-500 mb-4 ml-1 uppercase tracking-[0.2em]">{sem}</h4>
+                <div className="grid grid-cols-5 gap-3">
+                  {subjects.map(subj => (
+                    <div key={subj.id} className="space-y-2">
+                      <p className="text-[10px] font-black text-slate-400 text-center uppercase tracking-tighter">{subj.name}</p>
+                      <input
+                        type="number"
+                        placeholder="0"
+                        className="w-full p-3 bg-slate-50 border-2 border-slate-50 rounded-xl text-center font-bold text-sm focus:border-indigo-400 focus:bg-white outline-none transition-all placeholder:text-slate-300"
+                        onChange={e => setGrades(prev => ({ 
+                          ...prev, 
+                          [sem]: { ...prev[sem], [subj.id]: Number(e.target.value) } 
+                        }))}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. 분석 버튼 */}
+        <button
+          onClick={handleCalculate}
+          disabled={!selectedSchoolId}
+          className="w-full py-7 bg-slate-900 text-white rounded-[2.5rem] font-black text-xl hover:bg-black hover:shadow-2xl hover:-translate-y-1 transition-all active:scale-95 disabled:bg-slate-300 disabled:shadow-none disabled:translate-y-0 shadow-xl"
+        >
+          {selectedSchoolId ? `${selectedSchool?.name} 합격률 분석 시작` : "먼저 학교를 선택해 주세요"}
+        </button>
+
+        {/* 결과 분석 섹션 */}
+        {result && (
+          <div className="p-10 rounded-[3rem] shadow-2xl bg-white border-4 border-indigo-50 animate-in zoom-in slide-in-from-bottom-5 duration-700">
+            <div className="text-center mb-10">
+              <h3 className="font-black text-3xl text-slate-900 mb-2">종합 합격 분석 리포트</h3>
+              <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Confidential Analysis</p>
+            </div>
+            
+            <div className="space-y-10">
+               {/* 수치 요약 */}
+               <div className="flex justify-around items-center py-8 border-y border-slate-100">
+                 <div className="text-center">
+                   <p className="text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">Score</p>
+                   <p className="text-4xl font-black text-slate-900">{result.score}</p>
+                 </div>
+                 <div className="w-[1px] h-12 bg-slate-100"></div>
+                 <div className="text-center">
+                   <p className="text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">Probability</p>
+                   <p className={`text-4xl font-black ${result.probability >= 80 ? 'text-emerald-500' : 'text-indigo-600'}`}>
+                     {result.probability}%
+                   </p>
+                 </div>
+               </div>
+
+               {/* 게이지 바 */}
+               <div className="space-y-4">
+                 <div className="flex justify-between items-end px-1">
+                   <span className="text-[10px] font-black text-slate-500 uppercase">Analysis Gauge</span>
+                   <span className="text-[10px] font-bold text-slate-300 tracking-widest">SAFETY ↔ DANGER</span>
+                 </div>
+                 <div className="overflow-hidden h-5 flex rounded-full bg-slate-100 p-1 border border-slate-50">
+                   <div 
+                    style={{ width: `${result.probability}%` }} 
+                    className={`shadow-lg flex flex-col text-center whitespace-nowrap text-white justify-center transition-all duration-1000 ease-out rounded-full ${
+                      result.probability >= 80 ? 'bg-emerald-500' : 'bg-indigo-600'
+                    }`}
+                   ></div>
+                 </div>
+                 <p className="text-center text-[11px] text-slate-400 font-medium">
+                   ※ 위 결과는 학교별 가중치가 적용된 예측치이며, 실제 전형 결과와 다를 수 있습니다.
+                 </p>
+               </div>
+            </div>
+          </div>
+        )}
+
+        <footer className="text-center pt-8 pb-12 border-t border-slate-100">
+          <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.4em]">
+            © {new Date().getFullYear()} Pass Meter · Developed by Yeom Wu Jin
+          </p>
+        </footer>
+      </div>
+    </main>
   );
 }
