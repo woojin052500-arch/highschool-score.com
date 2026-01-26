@@ -54,7 +54,7 @@ export default function Home() {
         {/* 1. 사용법 안내 섹션 */}
         <section className="bg-indigo-600 rounded-[2rem] p-7 text-white shadow-xl shadow-indigo-100 transition-all hover:scale-[1.01]">
           <h2 className="text-xl font-bold mb-4 flex items-center">
-            <span className="mr-2">💡</span> 서비스 사용법
+            <span className="mr-2"></span> 서비스 사용법
           </h2>
           <div className="space-y-3 text-indigo-50 text-sm leading-relaxed font-medium">
             <p className="flex items-start"><span className="mr-2 text-indigo-300 font-bold">01.</span> 상단 탭에서 본인이 지망하는 학교의 유형(과학고/외고)을 선택하세요.</p>
