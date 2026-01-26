@@ -42,12 +42,6 @@ export default function Home() {
   }
 
   return (
-    <Script
-        async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9174857836074549"
-        crossOrigin="anonymous"
-        strategy="afterInteractive"
-    />
     <main className="min-h-screen bg-slate-50 py-12 px-4 text-slate-900 font-sans">
       <div className="max-w-2xl mx-auto space-y-8">
         
