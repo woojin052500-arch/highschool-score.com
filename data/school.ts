@@ -1,109 +1,161 @@
 export type SubjectWeights = {
-  korean: number
-  math: number
-  english: number
-  science: number
-  social: number
-}
+  korean: number;
+  math: number;
+  english: number;
+  science: number;
+  social: number;
+};
 
 export type GradeWeights = {
-  semesterWeights: number[] // 6학기 가중치
-}
+  semesterWeights: number[];
+};
 
 export type School = {
-  id: string
-  name: string
-  type: '과학고' | '외고'
-  subjectWeights: SubjectWeights
-  gradeWeights: GradeWeights
-}
+  id: string;
+  name: string;
+  type: '과학고' | '외고';
+  location: string;
+  studentCount: string;
+  history: string;
+  description: string;
+  subjectWeights: SubjectWeights;
+  gradeWeights: GradeWeights;
+};
 
 export const schools: School[] = [
-  // ===== 과학고 =====
+  // ===== 과학고 (6개) =====
   {
     id: 'seoul-science',
-    name: '서울과학고',
+    name: '서울과학고등학교',
     type: '과학고',
+    location: '서울특별시 종로구 혜화동',
+    studentCount: '약 360명',
+    history: '1983년 개교 (국내 최초 과학고)',
+    description: '대한민국 과학영재교육의 발상지로, 최고의 연구 중심 교육 과정을 운영합니다.',
     subjectWeights: { korean: 1, math: 2.5, english: 1, science: 2.5, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'gyeonggi-science',
-    name: '경기과학고',
+    name: '경기과학고등학교',
     type: '과학고',
+    location: '경기도 수원시 장안구',
+    studentCount: '약 370명',
+    history: '1983년 개교',
+    description: '연구 중심의 교육과 자유로운 학문적 분위기로 유명한 세계적 영재학교입니다.',
     subjectWeights: { korean: 1, math: 2, english: 1, science: 2.5, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'daejeon-science',
-    name: '대전과학고',
+    name: '대전과학고등학교',
     type: '과학고',
+    location: '대전광역시 유성구',
+    studentCount: '약 270명',
+    history: '1984년 개교',
+    description: '대덕연구단지와의 인프라를 활용한 전문 과학 교육이 강점인 학교입니다.',
     subjectWeights: { korean: 1, math: 2, english: 1, science: 2, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'daegu-science',
-    name: '대구과학고',
+    name: '대구과학고등학교',
     type: '과학고',
+    location: '대구광역시 수성구',
+    studentCount: '약 280명',
+    history: '1988년 개교',
+    description: '거대한 과학 인재 네트워크를 보유한 영남권 최고의 과학 교육 기관입니다.',
     subjectWeights: { korean: 1, math: 2, english: 1, science: 2, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'gwangju-science',
-    name: '광주과학고',
+    name: '광주과학고등학교',
     type: '과학고',
+    location: '광주광역시 북구',
+    studentCount: '약 290명',
+    history: '1984년 개교',
+    description: '인공지능 및 첨단 기술 중심의 융합 인재 양성을 목표로 합니다.',
     subjectWeights: { korean: 1, math: 2, english: 1, science: 2.2, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'busan-science',
-    name: '부산과학고',
+    name: '부산과학고등학교',
     type: '과학고',
-    subjectWeights: { korean: 1, math: 2, english: 1, science: 2.3, social: 0.5 },
+    location: '부산광역시 금정구',
+    studentCount: '약 300명',
+    history: '2003년 개교 (장영실고 전신)',
+    description: '해양 및 기초과학 연구에 특화된 실천 중심의 과학고등학교입니다.',
+    subjectWeights: { korean: 1, math: 2.3, english: 1, science: 2.3, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
 
-  // ===== 외국어고 =====
+  // ===== 외국어고 (6개) =====
   {
     id: 'seoul-foreign',
-    name: '서울외국어고',
+    name: '서울외국어고등학교',
     type: '외고',
+    location: '서울특별시 노원구',
+    studentCount: '약 700명',
+    history: '1994년 설립',
+    description: '글로벌 인문 소양과 외국어 구사 능력을 겸비한 인재를 배출합니다.',
     subjectWeights: { korean: 1.5, math: 1, english: 2.5, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'busan-foreign',
-    name: '부산외국어고',
+    name: '부산외국어고등학교',
     type: '외고',
+    location: '부산광역시 연제구',
+    studentCount: '약 720명',
+    history: '1985년 설립',
+    description: '글로벌 비즈니스와 국제 감각을 갖춘 인재 양성에 특화되어 있습니다.',
     subjectWeights: { korean: 1.5, math: 1, english: 2.2, science: 0.5, social: 1.2 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'daewon-foreign',
-    name: '대원외국어고',
+    name: '대원외국어고등학교',
     type: '외고',
+    location: '서울특별시 광진구',
+    studentCount: '약 750명',
+    history: '1984년 설립',
+    description: '명실상부 국내 최고의 진학 실적과 언어 교육 체계를 자랑합니다.',
     subjectWeights: { korean: 1.4, math: 1, english: 2.6, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'hanyoung-foreign',
-    name: '한영외국어고',
+    name: '한영외국어고등학교',
     type: '외고',
+    location: '서울특별시 강동구',
+    studentCount: '약 730명',
+    history: '1990년 개교',
+    description: '심화된 전공 언어 수업과 국제적 안목을 키워주는 커리큘럼이 특징입니다.',
     subjectWeights: { korean: 1.4, math: 1, english: 2.4, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
-    id: 'ilsan-foreign',
-    name: '고양외국어고',
+    id: 'goyang-foreign',
+    name: '고양외국어고등학교',
     type: '외고',
+    location: '경기도 고양시 덕양구',
+    studentCount: '약 780명',
+    history: '2002년 개교',
+    description: '창의적 인문학적 사고를 바탕으로 미래 사회의 리더를 양성합니다.',
     subjectWeights: { korean: 1.4, math: 1, english: 2.3, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
     id: 'sungnam-foreign',
-    name: '성남외국어고',
+    name: '성남외국어고등학교',
     type: '외고',
+    location: '경기도 성남시 수정구',
+    studentCount: '약 600명',
+    history: '2006년 개교',
+    description: '최신 시설과 맞춤형 입시 지도로 명성이 높은 명문 공립 외고입니다.',
     subjectWeights: { korean: 1.5, math: 1, english: 2.2, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
-]
+];
