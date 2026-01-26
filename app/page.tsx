@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Head from 'next/head'
+import Script from 'next/script'
 import { schools } from '../data/school'
 import {
   calculateScore,
@@ -60,10 +61,41 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>High School Score</title>
+        <title>특목고 점수&합격률 계산기</title>
       </Head>
 
+      {/* 구글 애드센스 스크립트 */}
+      <Script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9174857836074549`}
+        strategy="lazyOnload"
+        crossOrigin="anonymous"
+      />
+
       <main className="max-w-4xl mx-auto p-8 font-sans">
+
+        {/* 사이트 설명 */}
+        <div className="mb-6 p-4 bg-gray-100 rounded shadow">
+          <h2 className="text-xl font-bold mb-2 text-gray-800">사이트 소개</h2>
+          <p>특목고 내신 점수와 합격률 계산기를 제공하는 사이트입니다. 성적을 입력하면 학교별 예상 합격 가능성을 확인할 수 있습니다.</p>
+
+          <h3 className="text-lg font-semibold mt-3">사용 방법</h3>
+          <p>1학년~3학년 각 과목 성적을 입력하고 학교를 선택 후 ‘계산하기’를 누르세요. 예상 점수와 합격 확률이 표시됩니다.</p>
+
+          <h3 className="text-lg font-semibold mt-3">주의 사항</h3>
+          <p>이 계산기는 참고용이며 실제 결과와 다를 수 있습니다.</p>
+        </div>
+
+        {/* 구글 광고 예시 (오른쪽 위나 원하는 위치에 배치 가능) */}
+        <div className="mb-6 flex justify-center">
+          <ins
+            className="adsbygoogle"
+            style={{ display: 'block', width: 728, height: 90 }}
+            data-ad-client="ca-pub-9174857836074549"
+            data-ad-slot="1234567890"
+          ></ins>
+        </div>
+
         <h1 className="text-3xl font-bold mb-8 text-center text-blue-700">
           High School Score
         </h1>
