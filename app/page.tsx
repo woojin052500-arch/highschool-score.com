@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Head from 'next/head'
-import Script from 'next/script'
 import { schools } from '../data/school'
 import {
   calculateScore,
@@ -20,8 +19,11 @@ export default function Home() {
     '3학년 2학기',
   ]
 
-  const subjects = ['korean', 'math', 'english', 'science', 'social'] as const
+  const subjects = ['국어', '영어', '수학', '과학', '사회'] as const
 
+  // 계산기 유형 선택
+  const [calculatorType, setCalculatorType] = useState<'과학고' | '외고'>('과학고')
+  const [selectedSchoolId, setSelectedSchoolId] = useState(schools[0].id)
   const [grades, setGrades] = useState<GradeSemesterInput>({
     '1학년 1학기': { korean: 0, math: 0, english: 0, science: 0, social: 0 },
     '1학년 2학기': { korean: 0, math: 0, english: 0, science: 0, social: 0 },
@@ -31,7 +33,6 @@ export default function Home() {
     '3학년 2학기': { korean: 0, math: 0, english: 0, science: 0, social: 0 },
   })
 
-  const [selectedSchoolId, setSelectedSchoolId] = useState(schools[0].id)
   const [result, setResult] = useState<{ score: number; probability: number } | null>(null)
 
   function handleChange(
@@ -58,47 +59,49 @@ export default function Home() {
     return 'bg-red-500'
   }
 
+  const currentSchool = schools.find(s => s.id === selectedSchoolId)
+
   return (
     <>
       <Head>
         <title>특목고 점수&합격률 계산기</title>
       </Head>
 
-      {/* 구글 애드센스 스크립트 */}
-      <Script
-        async
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9174857836074549`}
-        strategy="lazyOnload"
-        crossOrigin="anonymous"
-      />
+      <main className="max-w-6xl mx-auto p-8 font-sans">
+        {/* 페이지 설명 */}
+        <section className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-blue-700 mb-2">
+            특목고 점수&합격률 계산기
+          </h1>
+          <p className="text-gray-700 text-lg">
+            이 사이트는 특목고 점수 기반 합격 확률 계산기입니다.
+            1~3학년 내신 점수를 입력하면 각 학교별 합격 확률을 확인할 수 있습니다.
+          </p>
+        </section>
 
-      <main className="max-w-4xl mx-auto p-8 font-sans">
-
-        {/* 사이트 설명 */}
-        <div className="mb-6 p-4 bg-gray-100 rounded shadow">
-          <h2 className="text-xl font-bold mb-2 text-gray-800">사이트 소개</h2>
-          <p>특목고 내신 점수와 합격률 계산기를 제공하는 사이트입니다. 성적을 입력하면 학교별 예상 합격 가능성을 확인할 수 있습니다.</p>
-
-          <h3 className="text-lg font-semibold mt-3">사용 방법</h3>
-          <p>1학년~3학년 각 과목 성적을 입력하고 학교를 선택 후 ‘계산하기’를 누르세요. 예상 점수와 합격 확률이 표시됩니다.</p>
-
-          <h3 className="text-lg font-semibold mt-3">주의 사항</h3>
-          <p>이 계산기는 참고용이며 실제 결과와 다를 수 있습니다.</p>
+        {/* 계산기 유형 선택 */}
+        <div className="flex justify-center gap-4 mb-6">
+          <button
+            className={`px-6 py-2 rounded font-semibold ${
+              calculatorType === '과학고'
+                ? 'bg-blue-600 text-white shadow'
+                : 'bg-gray-200 text-gray-800'
+            }`}
+            onClick={() => setCalculatorType('과학고')}
+          >
+            과학고 계산기
+          </button>
+          <button
+            className={`px-6 py-2 rounded font-semibold ${
+              calculatorType === '외고'
+                ? 'bg-blue-600 text-white shadow'
+                : 'bg-gray-200 text-gray-800'
+            }`}
+            onClick={() => setCalculatorType('외고')}
+          >
+            외고 계산기
+          </button>
         </div>
-
-        {/* 구글 광고 예시 (오른쪽 위나 원하는 위치에 배치 가능) */}
-        <div className="mb-6 flex justify-center">
-          <ins
-            className="adsbygoogle"
-            style={{ display: 'block', width: 728, height: 90 }}
-            data-ad-client="ca-pub-9174857836074549"
-            data-ad-slot="1234567890"
-          ></ins>
-        </div>
-
-        <h1 className="text-3xl font-bold mb-8 text-center text-blue-700">
-          High School Score
-        </h1>
 
         {/* 학교 선택 */}
         <div className="mb-6">
@@ -108,44 +111,84 @@ export default function Home() {
             value={selectedSchoolId}
             onChange={e => setSelectedSchoolId(e.target.value)}
           >
-            {schools.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
+            {schools
+              .filter(s => s.type === calculatorType)
+              .map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
           </select>
         </div>
 
-        {/* 학기별 성적 입력 */}
-        {semesters.map(s => (
-          <div key={s} className="mb-4">
-            <h2 className="font-semibold mb-2 text-gray-700">{s}</h2>
-            <div className="grid grid-cols-5 gap-2">
-              {subjects.map(subj => (
-                <input
-                  key={subj}
-                  type="number"
-                  placeholder={subj}
-                  className="border rounded p-2 text-center focus:outline-none focus:ring-2 focus:ring-blue-300"
-                  onChange={e => handleChange(s, subj, Number(e.target.value))}
-                />
-              ))}
+        {/* 학교 특징 및 사진 */}
+        {currentSchool && (
+          <div className="flex flex-col md:flex-row items-center bg-gray-50 p-4 rounded-lg shadow mb-6">
+            <div className="flex-1 mb-4 md:mb-0">
+              <h3 className="text-xl font-bold text-gray-800 mb-2">
+                {currentSchool.name}
+              </h3>
+              <p className="text-gray-700 mb-1">
+                학기별 가중치: {currentSchool.gradeWeights.semesterWeights.join(', ')}
+              </p>
+              <p className="text-gray-700">
+                과목별 가중치: 국어({currentSchool.subjectWeights.korean}),
+                수학({currentSchool.subjectWeights.math}),
+                영어({currentSchool.subjectWeights.english}),
+                과학({currentSchool.subjectWeights.science}),
+                사회({currentSchool.subjectWeights.social})
+              </p>
+            </div>
+            <div className="flex-1">
+              {/* 학교 사진 예시 */}
+              <img
+                src={`/images/${currentSchool.id}.jpg`}
+                alt={currentSchool.name}
+                className="rounded-lg shadow w-full max-w-sm"
+              />
             </div>
           </div>
-        ))}
+        )}
 
+        {/* 성적 입력 */}
+        <div className="bg-gray-100 p-6 rounded-lg shadow mb-6">
+          {semesters.map(s => (
+            <div key={s} className="mb-4">
+              <h2 className="font-semibold mb-2 text-gray-700">{s}</h2>
+              <div className="grid grid-cols-5 gap-2">
+                {subjects.map(subj => (
+                  <input
+                    key={subj}
+                    type="number"
+                    placeholder={`${subj} 점수`}
+                    className="border rounded p-2 text-center focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    onChange={e =>
+                      handleChange(
+                        s,
+                        subj.toLowerCase() as keyof typeof grades['1학년 1학기'],
+                        Number(e.target.value)
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 계산 버튼 */}
         <button
           onClick={handleCalculate}
-          className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-indigo-600 hover:to-blue-500 text-white py-3 rounded mt-4 mb-6 font-semibold transition-colors"
+          className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-indigo-600 hover:to-blue-500 text-white py-4 rounded text-lg font-bold mb-6 transition-colors shadow-lg"
         >
-          계산하기
+          점수 계산
         </button>
 
-        {/* 결과 카드 */}
+        {/* 결과 */}
         {result && (
-          <div className="p-6 rounded-lg shadow-lg bg-gradient-to-r from-gray-100 to-gray-200">
+          <div className="p-6 rounded-lg shadow-lg bg-gradient-to-r from-gray-100 to-gray-200 mb-6">
             <h3 className="font-bold text-xl mb-2 text-gray-800">
-              {schools.find(s => s.id === selectedSchoolId)?.name}
+              {currentSchool?.name}
             </h3>
             <p className="mb-1 text-gray-700">내신 점수: {result.score}</p>
             <p className="mb-2 text-gray-700">합격 확률: {result.probability}%</p>
@@ -158,7 +201,9 @@ export default function Home() {
           </div>
         )}
 
-        <footer className="mt-8 text-center text-gray-500">© 염우진</footer>
+        <footer className="mt-8 text-center text-gray-500">
+          © 염우진
+        </footer>
       </main>
     </>
   )
