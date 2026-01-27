@@ -28,6 +28,7 @@ export default function RootLayout({
     <html lang="ko">
       <head>
         <meta name="google-site-verification" content="VwtFwCCnx_c7pYqv9vXz3s2cKVrRGEqmRCiN-cgwUOY" />
+        <meta name="naver-site-verification" content="9e03ba6b0e0ccc903e743cad2c9f7f075de916a6" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <Script
