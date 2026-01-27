@@ -210,6 +210,21 @@ export default function Home() {
           </p>
         </footer>
       </div>
+      <section className="mt-12 text-gray-700 leading-relaxed">
+        <h2 className="text-2xl font-bold mb-4">특목고 합격 확률 계산기란?</h2>
+        <p className="mb-3">
+          본 사이트는 중학생을 대상으로 과학고·외국어고 진학을
+          준비하는 학생들을 위해 제작된 특목고 내신 기반 합격 확률 계산기입니다.
+        </p>
+        <p className="mb-3">
+          1학년부터 3학년까지의 학기별 성적을 입력하면
+          학교별 가중치를 반영하여 예상 합격 점수와 확률을 제공합니다.
+        </p>
+        <p>
+          실제 합격 컷라인 데이터를 참고하여 계산되며,
+          진학 상담 및 목표 설정에 참고용으로 활용할 수 있습니다.
+        </p>
+      </section>
     </main>
   );
 }
