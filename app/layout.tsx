@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 // metadata는 반드시 서버 컴포넌트에서만 정의 가능합니다.
 export const metadata: Metadata = {
-  title: "특목고 점수&합격률 계산기",
+  title: "특목고 합격 확률 계산기 | 과학고·외고 내신 점수 계산",
   description: "특목고 내신 점수 기반 합격 확률 계산기",
 };
 
