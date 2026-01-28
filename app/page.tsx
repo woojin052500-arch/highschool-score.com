@@ -206,7 +206,7 @@ export default function Home() {
 
         <footer className="text-center pt-8 pb-12 border-t border-slate-100">
           <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.4em]">
-            © {new Date().getFullYear()} Pass Meter · Developed by Yeom Woo Jin
+            © {new Date().getFullYear()} Pass Meter · Developed by Yeom Woo Jin All rights reserved.
           </p>
         </footer>
       </div>
