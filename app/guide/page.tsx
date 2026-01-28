@@ -14,6 +14,10 @@ export default function GuidePage() {
         특목고 전형에서는 중학교 내신 성적이 매우 중요한 요소입니다.
         본 사이트는 내신 성적을 바탕으로
         특목고 합격 가능성을 예측합니다.
+        이 계산기는 중학생 특목고 진학을 목표로
+        과학고·외고 내신 점수를 기반으로
+        합격 가능성을 예측합니다.
+
       </p>
 
       <h2 className="text-xl font-semibold mt-6 mb-2">
