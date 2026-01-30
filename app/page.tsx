@@ -46,7 +46,7 @@ export default function Home() {
       <div className="max-w-2xl mx-auto space-y-8">
         
         {/* 사이트 제목 */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-2" role = "name">
           <h1 className="text-4xl font-black text-indigo-700 tracking-tight">특목고 합격률 계산기</h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">High School Admission Analyzer</p>
         </div>
@@ -65,7 +65,7 @@ export default function Home() {
         </section>
 
         {/* 2. 학교 유형 선택 탭 */}
-        <div className="flex p-1.5 bg-slate-200 rounded-2xl shadow-inner">
+        <div className="flex p-1.5 bg-slate-200 rounded-2xl shadow-inner" role = "choose">
           {(['과학고', '외고'] as const).map((type) => (
             <button
               key={type}
@@ -81,7 +81,7 @@ export default function Home() {
 
         {/* 3. 학교 선택 및 상세 정보 카드 */}
         <section className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm space-y-6">
-          <div>
+          <div role = "button">
             <label className="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Target School Selection</label>
             <select
               className="w-full p-4 rounded-2xl border-2 border-slate-100 focus:border-indigo-500 outline-none transition-all bg-slate-50 font-bold text-slate-700"
