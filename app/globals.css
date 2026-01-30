@@ -1,16 +1,17 @@
-/* ====== Critical CSS: LCP 관련, 인라인 권장 ====== */
+@import "tailwindcss";
 
-/* Tailwind import는 빌드 후 불필요하면 제거 가능 */
-@tailwind base;
-@tailwind components;
-
-/* 루트 컬러 변수 */
 :root {
   --background: #ffffff;
   --foreground: #171717;
 }
 
-/* 다크 모드 */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
@@ -18,27 +19,8 @@
   }
 }
 
-/* 기본 body 스타일 */
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
-  padding: 0;
-  line-height: 1.5;
 }
-
-/* ====== Optional: Critical Tailwind 클래스만 인라인 가능 ====== */
-html, body, #__next {
-  height: 100%;
-  width: 100%;
-}
-
-/* LCP 요소 예시 */
-header, main {
-  display: block;
-  width: 100%;
-}
-
-/* ====== 나머지 Tailwind 유틸리티는 빌드 후 chunk로 로드 ====== */
-/* @tailwind utilities; -> 필요 시 defer chunk에서 불러오기 */
