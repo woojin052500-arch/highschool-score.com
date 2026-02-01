@@ -160,34 +160,37 @@ export default function Home() {
           합격률 분석
         </button>
 
-        {/* 합격률 바 게이지 */}
-        <div className="space-y-4">
-          <div className="flex justify-between items-center px-1">
-            <span className="text-[11px] font-black text-slate-500 uppercase">
-              Acceptance Probability
-            </span>
-            <span className="text-[11px] font-bold text-slate-400">
-              {result.probability}%
-            </span>
-          </div>
+       {/* 합격률 바 게이지 */}
+        {result && (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center px-1">
+              <span className="text-[11px] font-black text-slate-500 uppercase">
+                Acceptance Probability
+              </span>
+              <span className="text-[11px] font-bold text-slate-400">
+                {result.probability}%
+              </span>
+            </div>
         
-          <div className="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-            <div
-              style={{ width: `${result.probability}%` }}
-              className={`h-full rounded-full transition-all duration-700 ease-out ${
-                result.probability >= 80
-                  ? 'bg-emerald-500'
-                  : result.probability >= 60
-                  ? 'bg-indigo-500'
-                  : 'bg-rose-400'
-              }`}
-            />
-          </div>
+            <div className="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div
+                style={{ width: `${result.probability}%` }}
+                className={`h-full rounded-full transition-all duration-700 ease-out ${
+                  result.probability >= 80
+                    ? 'bg-emerald-500'
+                    : result.probability >= 60
+                    ? 'bg-indigo-500'
+                    : 'bg-rose-400'
+                }`}
+              />
+            </div>
         
-          <p className="text-center text-[11px] text-slate-400 font-medium">
-            ※ 합격률은 학교별 가중치를 적용한 참고용 예측치입니다.
-          </p>
-        </div>
+            <p className="text-center text-[11px] text-slate-400 font-medium">
+              ※ 합격률은 학교별 가중치를 적용한 참고용 예측치입니다.
+            </p>
+          </div>
+        )}
+
 
 
         <footer className="text-center text-xs text-slate-400 pt-8">
