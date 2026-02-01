@@ -160,36 +160,66 @@ export default function Home() {
           합격률 분석
         </button>
 
-       {/* 합격률 바 게이지 */}
-        {result && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center px-1">
-              <span className="text-[11px] font-black text-slate-500 uppercase">
-                Acceptance Probability
-              </span>
-              <span className="text-[11px] font-bold text-slate-400">
-                {result.probability}%
-              </span>
+        {/* 결과 요약 + 바 */}
+        {result && selectedSchool && (
+          <div className="bg-white rounded-2xl p-6 shadow-lg space-y-6 border">
+        
+            {/* 학교명 */}
+            <h3 className="text-center text-lg font-black text-slate-800">
+              {selectedSchool.name} 합격 분석
+            </h3>
+        
+            {/* 점수 / 합격률 */}
+            <div className="grid grid-cols-2 divide-x border rounded-xl overflow-hidden">
+              <div className="py-6 text-center">
+                <p className="text-[11px] font-black text-slate-400 uppercase mb-1">
+                  Score
+                </p>
+                <p className="text-3xl font-black text-slate-900">
+                  {result.score}
+                </p>
+              </div>
+        
+              <div className="py-6 text-center">
+                <p className="text-[11px] font-black text-slate-400 uppercase mb-1">
+                  Acceptance
+                </p>
+                <p
+                  className={`text-3xl font-black ${
+                    result.probability >= 80
+                      ? 'text-emerald-500'
+                      : result.probability >= 60
+                      ? 'text-indigo-500'
+                      : 'text-rose-400'
+                  }`}
+                >
+                  {result.probability}%
+                </p>
+              </div>
             </div>
         
-            <div className="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-              <div
-                style={{ width: `${result.probability}%` }}
-                className={`h-full rounded-full transition-all duration-700 ease-out ${
-                  result.probability >= 80
-                    ? 'bg-emerald-500'
-                    : result.probability >= 60
-                    ? 'bg-indigo-500'
-                    : 'bg-rose-400'
-                }`}
-              />
-            </div>
+            {/* 합격률 바 */}
+            <div className="space-y-2">
+              <div className="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  style={{ width: `${result.probability}%` }}
+                  className={`h-full transition-all duration-700 ease-out rounded-full ${
+                    result.probability >= 80
+                      ? 'bg-emerald-500'
+                      : result.probability >= 60
+                      ? 'bg-indigo-500'
+                      : 'bg-rose-400'
+                  }`}
+                />
+              </div>
         
-            <p className="text-center text-[11px] text-slate-400 font-medium">
-              ※ 합격률은 학교별 가중치를 적용한 참고용 예측치입니다.
-            </p>
+              <p className="text-center text-[11px] text-slate-400">
+                ※ 학교별 가중치를 반영한 참고용 예측치입니다.
+              </p>
+            </div>
           </div>
         )}
+
 
 
 
