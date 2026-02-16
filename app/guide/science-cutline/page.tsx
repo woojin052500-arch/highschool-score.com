@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   description:
     "과학고 지원 시 필요한 내신 커트라인과 합격 안정권 점수를 정리했습니다.",
 };
-
 export default function Page() {
   return (
     <main className="min-h-screen bg-slate-50 py-12 px-4">
