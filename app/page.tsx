@@ -111,9 +111,7 @@ export default function Home() {
                 <p className="font-extrabold text-xl text-blue-800 mt-1">
                   {school.name}
                 </p>
-                <p className="text-sm text-gray-400 mt-1">
-                  {school.location}
-                </p>
+                <p className="text-sm text-gray-400 mt-1">{school.location}</p>
               </button>
             ))}
           </div>
@@ -125,7 +123,7 @@ export default function Home() {
   return (
     <main className="min-h-screen py-10 px-6 bg-white text-black">
       <div className="max-w-3xl mx-auto space-y-8">
-
+        {/* 학교 선택 초기화 버튼 */}
         <button
           onClick={() => {
             setSelectedSchoolId("");
@@ -136,25 +134,37 @@ export default function Home() {
           ← 학교 다시 선택
         </button>
 
-        <h1 className="text-3xl font-extrabold text-blue-900">
-          {selectedSchool.name} 합격률 계산기
-        </h1>
+        {/* 학교 정보 표시 */}
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 shadow-md space-y-3">
+          <h1 className="text-3xl font-extrabold text-blue-900">
+            {selectedSchool.name}
+          </h1>
+          <p className="text-sm text-gray-600">📍 {selectedSchool.location}</p>
+          <p className="text-sm text-gray-600">👥 {selectedSchool.studentCount}</p>
+          <p className="text-sm text-gray-600">🏫 {selectedSchool.history}</p>
+          <p className="text-gray-800 leading-relaxed mt-2">
+            {selectedSchool.description}
+          </p>
+        </div>
 
+        <h2 className="text-2xl font-bold text-blue-800 mt-6">
+          합격률 계산기
+        </h2>
+
+        {/* 학기별 성적 입력 */}
         {semesters.map((sem) => {
           const isThirdSecond = sem === "3학년 2학기";
 
           return (
             <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
-
+              {/* 3학년 2학기 체크박스 */}
               {isThirdSecond && (
                 <div className="mb-4">
                   <label className="flex items-center gap-2 font-semibold text-blue-700">
                     <input
                       type="checkbox"
                       checked={enableThirdSecond}
-                      onChange={(e) =>
-                        setEnableThirdSecond(e.target.checked)
-                      }
+                      onChange={(e) => setEnableThirdSecond(e.target.checked)}
                     />
                     3학년 2학기 성적 입력
                   </label>
@@ -165,6 +175,7 @@ export default function Home() {
                 <>
                   <p className="font-bold mb-3 text-blue-700">{sem}</p>
 
+                  {/* 핵심 과목 입력 */}
                   <div className="grid grid-cols-4 gap-3 mb-4">
                     {coreSubjects.map((subj) => (
                       <input
@@ -187,6 +198,7 @@ export default function Home() {
                     ))}
                   </div>
 
+                  {/* 선택 과목 */}
                   <select
                     className="border p-2 rounded mb-3"
                     onChange={(e) =>
@@ -229,6 +241,7 @@ export default function Home() {
           );
         })}
 
+        {/* 합격률 분석 버튼 */}
         <button
           onClick={handleCalculate}
           className="w-full py-4 bg-blue-800 text-white rounded-xl font-bold hover:bg-blue-900 transition"
@@ -236,6 +249,7 @@ export default function Home() {
           합격률 분석
         </button>
 
+        {/* 결과 표시 */}
         {result && (
           <div className="bg-gray-50 p-6 rounded-xl shadow-lg">
             <p className="font-extrabold text-xl text-blue-900">
@@ -245,15 +259,11 @@ export default function Home() {
             <div className="flex justify-around mt-4">
               <div>
                 <p>점수</p>
-                <p className="font-bold text-blue-800">
-                  {result.score}
-                </p>
+                <p className="font-bold text-blue-800">{result.score}</p>
               </div>
               <div>
                 <p>합격 확률</p>
-                <p className="font-bold text-blue-800">
-                  {result.probability}%
-                </p>
+                <p className="font-bold text-blue-800">{result.probability}%</p>
               </div>
             </div>
 
