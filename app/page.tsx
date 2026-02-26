@@ -15,11 +15,11 @@ export default function Home() {
   ];
 
   const subjects = [
-    { id: "korean", name: "국어", color: "text-red-600" },
-    { id: "english", name: "영어", color: "text-blue-600" },
-    { id: "math", name: "수학", color: "text-green-600" },
-    { id: "science", name: "과학", color: "text-yellow-600" },
-    { id: "social", name: "사회", color: "text-purple-600" },
+    { id: "korean", name: "국어", placeholderColor: "text-red-400" },
+    { id: "english", name: "영어", placeholderColor: "text-blue-400" },
+    { id: "math", name: "수학", placeholderColor: "text-green-400" },
+    { id: "science", name: "과학", placeholderColor: "text-yellow-400" },
+    { id: "social", name: "사회", placeholderColor: "text-purple-400" },
   ] as const;
 
   const [selectedSchoolId, setSelectedSchoolId] = useState("");
@@ -107,7 +107,7 @@ export default function Home() {
                   key={subj.id}
                   type="number"
                   placeholder={subj.name}
-                  className={`border border-gray-300 p-2 rounded text-center font-semibold ${subj.color} focus:outline-none focus:ring-2 focus:ring-blue-300`}
+                  className={`border border-gray-300 p-2 rounded text-center font-semibold text-blue-900 placeholder-${subj.placeholderColor} focus:outline-none focus:ring-2 focus:ring-blue-300`}
                   onChange={e =>
                     setGrades(prev => ({
                       ...prev,
