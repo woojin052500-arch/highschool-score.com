@@ -18,7 +18,7 @@ export default function Home() {
     "3학년 2학기",
   ];
 
-  // 기본 필수 과목
+  // 공통 필수 과목
   const coreSubjects = [
     { id: "korean", name: "국어" },
     { id: "english", name: "영어" },
@@ -34,15 +34,15 @@ export default function Home() {
     { id: "none", name: "해당없음" },
   ];
 
-  // 선택 과목 상태
+  // 학기별 선택 과목 상태
   const [selectedOptional, setSelectedOptional] = useState<
     Record<string, string>
   >({});
 
-  // 3-2 선택 여부
+  // 3학년 2학기 사용 여부
   const [enableThirdSecond, setEnableThirdSecond] = useState(false);
 
-  // 초기 점수 state
+  // 점수 상태
   const [grades, setGrades] = useState<GradeSemesterInput>(
     semesters.reduce(
       (acc, sem) => ({
@@ -121,96 +121,120 @@ export default function Home() {
         </h1>
 
         {semesters.map((sem) => {
-          if (sem === "3학년 2학기" && !enableThirdSecond) {
-            return (
-              <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={enableThirdSecond}
-                    onChange={(e) =>
-                      setEnableThirdSecond(e.target.checked)
-                    }
-                  />
-                  3학년 2학기 성적 입력하기
-                </label>
-              </div>
-            );
-          }
+          const isThirdSecond = sem === "3학년 2학기";
 
           return (
             <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
-              <p className="font-bold mb-3 text-blue-700">{sem}</p>
 
-              {/* 필수 과목 */}
-              <div className="grid grid-cols-4 gap-3 mb-4">
-                {coreSubjects.map((subj) => (
-                  <input
-                    key={subj.id}
-                    type="number"
-                    placeholder={subj.name}
-                    className="border p-2 rounded text-center"
+              {/* 3학년 2학기 체크박스 항상 표시 */}
+              {isThirdSecond && (
+                <div className="mb-4">
+                  <label className="flex items-center gap-2 font-semibold text-blue-700">
+                    <input
+                      type="checkbox"
+                      checked={enableThirdSecond}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setEnableThirdSecond(checked);
+
+                        // 체크 해제 시 점수 초기화
+                        if (!checked) {
+                          setGrades((prev) => ({
+                            ...prev,
+                            [sem]: {},
+                          }));
+                          setSelectedOptional((prev) => ({
+                            ...prev,
+                            [sem]: "",
+                          }));
+                        }
+                      }}
+                    />
+                    3학년 2학기 성적 입력
+                  </label>
+                </div>
+              )}
+
+              {/* 3-2이고 체크 안되어 있으면 입력 숨김 */}
+              {isThirdSecond && !enableThirdSecond ? null : (
+                <>
+                  <p className="font-bold mb-3 text-blue-700">{sem}</p>
+
+                  {/* 필수 과목 */}
+                  <div className="grid grid-cols-4 gap-3 mb-4">
+                    {coreSubjects.map((subj) => (
+                      <input
+                        key={subj.id}
+                        type="number"
+                        placeholder={subj.name}
+                        min={0}
+                        max={100}
+                        className="border p-2 rounded text-center"
+                        onChange={(e) =>
+                          setGrades((prev) => ({
+                            ...prev,
+                            [sem]: {
+                              ...prev[sem],
+                              [subj.id]: Number(e.target.value),
+                            },
+                          }))
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  {/* 선택 과목 선택 */}
+                  <select
+                    value={selectedOptional[sem] || ""}
                     onChange={(e) =>
-                      setGrades((prev) => ({
+                      setSelectedOptional((prev) => ({
                         ...prev,
-                        [sem]: {
-                          ...prev[sem],
-                          [subj.id]: Number(e.target.value),
-                        },
+                        [sem]: e.target.value,
                       }))
                     }
-                  />
-                ))}
-              </div>
+                    className="border p-2 rounded mb-3"
+                  >
+                    <option value="">선택과목 선택</option>
+                    {optionalSubjects.map((subj) => (
+                      <option key={subj.id} value={subj.id}>
+                        {subj.name}
+                      </option>
+                    ))}
+                  </select>
 
-              {/* 선택 과목 선택 */}
-              <select
-                value={selectedOptional[sem] || ""}
-                onChange={(e) =>
-                  setSelectedOptional((prev) => ({
-                    ...prev,
-                    [sem]: e.target.value,
-                  }))
-                }
-                className="border p-2 rounded mb-3"
-              >
-                <option value="">선택과목 선택</option>
-                {optionalSubjects.map((subj) => (
-                  <option key={subj.id} value={subj.id}>
-                    {subj.name}
-                  </option>
-                ))}
-              </select>
-
-              {/* 선택 과목 점수 입력 */}
-              {selectedOptional[sem] &&
-                selectedOptional[sem] !== "none" && (
-                  <input
-                    type="number"
-                    placeholder={
-                      optionalSubjects.find(
-                        (s) => s.id === selectedOptional[sem]
-                      )?.name
-                    }
-                    className="border p-2 rounded text-center w-full"
-                    onChange={(e) =>
-                      setGrades((prev) => ({
-                        ...prev,
-                        [sem]: {
-                          ...prev[sem],
-                          [selectedOptional[sem]]: Number(e.target.value),
-                        },
-                      }))
-                    }
-                  />
-                )}
+                  {/* 선택 과목 점수 입력 */}
+                  {selectedOptional[sem] &&
+                    selectedOptional[sem] !== "none" && (
+                      <input
+                        type="number"
+                        placeholder={
+                          optionalSubjects.find(
+                            (s) => s.id === selectedOptional[sem]
+                          )?.name
+                        }
+                        min={0}
+                        max={100}
+                        className="border p-2 rounded text-center w-full"
+                        onChange={(e) =>
+                          setGrades((prev) => ({
+                            ...prev,
+                            [sem]: {
+                              ...prev[sem],
+                              [selectedOptional[sem]]: Number(e.target.value),
+                            },
+                          }))
+                        }
+                      />
+                    )}
+                </>
+              )}
             </div>
           );
         })}
 
         <button
           onClick={handleCalculate}
-          className="w-full py-4 bg-blue-800 text-white rounded-xl font-bold"
+          className="w-full py-4 bg-blue-800 text-white rounded-xl font-bold hover:bg-blue-900 transition"
         >
           합격률 분석
         </button>
@@ -238,7 +262,7 @@ export default function Home() {
 
             <div className="w-full bg-gray-200 rounded-full h-5 mt-4">
               <div
-                className="bg-blue-700 h-5 rounded-full"
+                className="bg-blue-700 h-5 rounded-full transition-all duration-500"
                 style={{ width: `${result.probability}%` }}
               />
             </div>
