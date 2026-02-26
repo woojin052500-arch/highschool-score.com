@@ -44,25 +44,22 @@ export default function Home() {
     setResult({ score, probability });
   }
 
-  // ✅ 첫 화면 – 학교 선택
   if (!selectedSchool) {
     return (
-      <main className="min-h-screen bg-slate-50 p-6">
+      <main className="min-h-screen p-6" style={{ backgroundColor: "#ffffff", color: "#000000" }}>
         <div className="max-w-4xl mx-auto space-y-6">
-          <h1 className="text-3xl font-black text-center text-indigo-700">
-            지원 학교를 선택하세요
-          </h1>
-
+          <h1 className="text-3xl font-black text-center">지원 학교를 선택하세요</h1>
           <div className="grid md:grid-cols-3 gap-4">
             {schools.map(school => (
               <button
                 key={school.id}
                 onClick={() => setSelectedSchoolId(school.id)}
                 className="bg-white rounded-2xl p-5 shadow hover:shadow-lg text-left transition"
+                style={{ color: "#000000" }}
               >
-                <p className="text-xs text-slate-400">{school.type}</p>
+                <p className="text-xs">{school.type}</p>
                 <p className="font-black text-lg">{school.name}</p>
-                <p className="text-xs text-slate-500 mt-1">{school.location}</p>
+                <p className="text-xs mt-1">{school.location}</p>
               </button>
             ))}
           </div>
@@ -71,9 +68,8 @@ export default function Home() {
     );
   }
 
-  // ✅ 계산기 화면
   return (
-    <main className="min-h-screen bg-slate-50 py-10 px-4">
+    <main className="min-h-screen py-10 px-4" style={{ backgroundColor: "#ffffff", color: "#000000" }}>
       <div className="max-w-2xl mx-auto space-y-6">
 
         <button
@@ -86,12 +82,10 @@ export default function Home() {
           ← 학교 다시 선택
         </button>
 
-        <h1 className="text-3xl font-black text-indigo-700">
-          {selectedSchool.name} 합격률 계산기
-        </h1>
+        <h1 className="text-3xl font-black">{selectedSchool.name} 합격률 계산기</h1>
 
         {semesters.map(sem => (
-          <div key={sem} className="bg-white p-4 rounded-xl shadow">
+          <div key={sem} className="bg-white p-4 rounded-xl shadow" style={{ color: "#000000" }}>
             <p className="font-bold mb-2">{sem}</p>
             <div className="grid grid-cols-5 gap-2">
               {subjects.map(subj => (
@@ -100,6 +94,7 @@ export default function Home() {
                   type="number"
                   placeholder={subj.name}
                   className="border p-2 rounded text-center"
+                  style={{ color: "#000000" }}
                   onChange={e =>
                     setGrades(prev => ({
                       ...prev,
@@ -120,7 +115,7 @@ export default function Home() {
         </button>
 
         {result && (
-          <div className="bg-white p-6 rounded-2xl shadow space-y-3">
+          <div className="bg-white p-6 rounded-2xl shadow space-y-3" style={{ color: "#000000" }}>
             <p className="text-center font-black text-lg">예측 결과</p>
             <p className="text-center">점수: {result.score}</p>
             <p className="text-center">합격 확률: {result.probability}%</p>
