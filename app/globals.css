@@ -9,6 +9,7 @@
 html, body {
   background-color: #ffffff;
   color: #111111;
+  font-color: black;
 }
 @theme inline {
   --color-background: var(--background);
