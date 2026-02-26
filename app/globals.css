@@ -2,42 +2,19 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
-  color-scheme: light;
+  --foreground: #000000; /* 검정 텍스트 */
 }
 
 html, body {
-  background-color: #ffffff;
-  color: #111111;
-  font-color: black;
-}
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  background-color: var(--background) !important; /* 다크모드 무시 */
+  color: var(--foreground) !important;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
+/* 다크모드 무시 */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-body {
-
-  background: var(--background);
-
-  color: var(--foreground);
-
-  font-family: Arial, Helvetica, sans-serif;
-
-  
-
 }
