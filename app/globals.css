@@ -3,6 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -25,7 +26,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   
 }
-구글에서 들어갈때 흐릿한 회새body {
+body {
 
   background: var(--background);
 
