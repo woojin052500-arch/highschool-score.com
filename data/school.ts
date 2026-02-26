@@ -102,7 +102,29 @@ export const schools: School[] = [
     subjectWeights: { korean: 1, math: 2.3, english: 1, science: 2.5, social: 0.7 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
-
+  {
+  id: 'sejong-science',
+  name: '세종과학고등학교',
+  type: '과학고',
+  location: '서울특별시 구로구',
+  studentCount: '약 360명',
+  history: '1989년 개교',
+  description: '서울 서남권 대표 과학고로, 수학·과학 심화 연구 활동이 활발한 학교입니다.',
+  subjectWeights: { korean: 1, math: 2.2, english: 1, science: 2.3, social: 0.5 },
+  gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+},
+{
+  id: 'hansung-science',
+  name: '한성과학고등학교',
+  type: '과학고',
+  location: '서울특별시 성북구',
+  studentCount: '약 330명',
+  history: '1992년 개교',
+  description: '기초과학 중심 교육과 연구 활동을 강조하는 서울권 명문 과학고입니다.',
+  subjectWeights: { korean: 1, math: 2.1, english: 1, science: 2.2, social: 0.5 },
+  gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+},
+  
   // ===== 외국어고 (6개) =====
   {
     id: 'seoul-foreign',
