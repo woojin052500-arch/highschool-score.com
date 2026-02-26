@@ -14,22 +14,61 @@ export default function Home() {
     "3학년 2학기",
   ];
 
-  const subjects = [
-    { id: "korean", name: "국어" },
-    { id: "english", name: "영어" },
-    { id: "math", name: "수학" },
-    { id: "science", name: "과학" },
-    { id: "social", name: "사회" },
-  ] as const;
+  // 학기별 과목 정의
+  const subjectsBySemester: Record<string, { id: string; name: string }[]> = {
+    "1학년 1학기": [
+      { id: "korean", name: "국어" },
+      { id: "english", name: "영어" },
+      { id: "math", name: "수학" },
+      { id: "science", name: "과학" },
+      { id: "social", name: "사회" }, // 사회/역사 선택 가능
+    ],
+    "1학년 2학기": [
+      { id: "korean", name: "국어" },
+      { id: "english", name: "영어" },
+      { id: "math", name: "수학" },
+      { id: "science", name: "과학" },
+      { id: "history", name: "역사" },
+    ],
+    "2학년 1학기": [
+      { id: "korean", name: "국어" },
+      { id: "english", name: "영어" },
+      { id: "math", name: "수학" },
+      { id: "science", name: "과학" },
+      { id: "hanmun", name: "한문" },
+    ],
+    "2학년 2학기": [
+      { id: "korean", name: "국어" },
+      { id: "english", name: "영어" },
+      { id: "math", name: "수학" },
+      { id: "science", name: "과학" },
+      { id: "social", name: "사회" },
+    ],
+    "3학년 1학기": [
+      { id: "korean", name: "국어" },
+      { id: "english", name: "영어" },
+      { id: "math", name: "수학" },
+      { id: "science", name: "과학" },
+      { id: "none", name: "해당 없음" },
+    ],
+    "3학년 2학기": [
+      { id: "korean", name: "국어" },
+      { id: "english", name: "영어" },
+      { id: "math", name: "수학" },
+      { id: "science", name: "과학" },
+      { id: "none", name: "해당 없음" },
+    ],
+  };
 
-  const [selectedSchoolId, setSelectedSchoolId] = useState("");
+  // 초기 점수 state
   const [grades, setGrades] = useState<GradeSemesterInput>(
     semesters.reduce((acc, sem) => ({
       ...acc,
-      [sem]: { korean: 0, math: 0, english: 0, science: 0, social: 0 },
+      [sem]: subjectsBySemester[sem].reduce((subAcc, subj) => ({ ...subAcc, [subj.id]: 0 }), {} as Record<string, number>),
     }), {} as GradeSemesterInput)
   );
 
+  const [selectedSchoolId, setSelectedSchoolId] = useState("");
   const [result, setResult] = useState<{ score: number; probability: number } | null>(null);
 
   const selectedSchool = useMemo(
@@ -44,13 +83,11 @@ export default function Home() {
     setResult({ score, probability });
   }
 
-  // --- 첫 화면 ---
+  // --- 첫 화면: 학교 선택 ---
   if (!selectedSchool) {
     return (
       <main className="min-h-screen p-6 bg-white text-black">
         <div className="max-w-5xl mx-auto space-y-8">
-
-          {/* 사용법 안내 */}
           <div className="bg-purple-50 border-l-4 border-purple-400 p-6 rounded-xl shadow-md">
             <p className="font-bold text-purple-700 text-lg mb-2">사용법 안내</p>
             <ul className="list-disc list-inside text-purple-900 space-y-1 text-sm">
@@ -102,7 +139,7 @@ export default function Home() {
           <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
             <p className="font-bold mb-3 text-blue-700">{sem}</p>
             <div className="grid grid-cols-5 gap-3">
-              {subjects.map(subj => (
+              {subjectsBySemester[sem].map(subj => (
                 <input
                   key={subj.id}
                   type="number"
@@ -127,13 +164,10 @@ export default function Home() {
           합격률 분석
         </button>
 
-        {/* 결과 창 */}
         {result && (
           <div className="bg-gray-50 p-6 rounded-xl shadow-lg space-y-4">
-            {/* 상단: 학교명 + 합격 분석 */}
             <p className="font-extrabold text-xl text-blue-900">{selectedSchool.name} 합격 분석</p>
 
-            {/* 중간: 점수/acceptance */}
             <div className="flex justify-around text-center text-black">
               <div>
                 <p className="font-semibold text-gray-700">점수</p>
@@ -145,7 +179,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* 하단: 합격률 바 */}
             <div className="w-full bg-gray-200 rounded-full h-5">
               <div
                 className="bg-blue-700 h-5 rounded-full transition-all duration-500"
