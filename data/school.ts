@@ -158,4 +158,15 @@ export const schools: School[] = [
     subjectWeights: { korean: 1.5, math: 1, english: 2.2, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
+  {
+    id: "suwon-fl",
+    name: "수원외국어고등학교",
+    type: "외고",
+    location: "경기도 수원시",
+    studentCount: "약 650명",
+    history: "2001년 개교",
+    description: "경기권 대표 외고.",
+    subjectWeights: { korean: 1.5, math: 1, english: 2.3, science: 0.6, social: 1 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
 ];
