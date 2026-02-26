@@ -8,6 +8,24 @@ import {
   GradeSemesterInput,
 } from "../lib/calculateScore";
 
+type SubjectScore = {
+  korean: number;
+  english: number;
+  math: number;
+  science: number;
+  social: number;
+  history?: number;
+  hanmun?: number;
+};
+
+const createEmptySemester = (): SubjectScore => ({
+  korean: 0,
+  english: 0,
+  math: 0,
+  science: 0,
+  social: 0,
+});
+
 export default function Home() {
   const semesters: (keyof GradeSemesterInput)[] = [
     "1학년 1학기",
@@ -18,7 +36,6 @@ export default function Home() {
     "3학년 2학기",
   ];
 
-  // 공통 필수 과목
   const coreSubjects = [
     { id: "korean", name: "국어" },
     { id: "english", name: "영어" },
@@ -26,7 +43,6 @@ export default function Home() {
     { id: "science", name: "과학" },
   ];
 
-  // 선택 과목
   const optionalSubjects = [
     { id: "social", name: "사회" },
     { id: "history", name: "역사" },
@@ -34,20 +50,16 @@ export default function Home() {
     { id: "none", name: "해당없음" },
   ];
 
-  // 학기별 선택 과목 상태
+  const [enableThirdSecond, setEnableThirdSecond] = useState(false);
   const [selectedOptional, setSelectedOptional] = useState<
     Record<string, string>
   >({});
 
-  // 3학년 2학기 사용 여부
-  const [enableThirdSecond, setEnableThirdSecond] = useState(false);
-
-  // 점수 상태
   const [grades, setGrades] = useState<GradeSemesterInput>(
     semesters.reduce(
       (acc, sem) => ({
         ...acc,
-        [sem]: {},
+        [sem]: createEmptySemester(),
       }),
       {} as GradeSemesterInput
     )
@@ -66,12 +78,20 @@ export default function Home() {
 
   function handleCalculate() {
     if (!selectedSchool) return;
-    const score = calculateScore(selectedSchool, grades);
+
+    const filteredGrades = { ...grades };
+
+    // 3학년 2학기 미사용 시 계산에서 제외
+    if (!enableThirdSecond) {
+      filteredGrades["3학년 2학기"] = createEmptySemester();
+    }
+
+    const score = calculateScore(selectedSchool, filteredGrades);
     const probability = calculateAcceptanceProbability(selectedSchool, score);
+
     setResult({ score, probability });
   }
 
-  // ---------------- 학교 선택 화면 ----------------
   if (!selectedSchool) {
     return (
       <main className="min-h-screen p-6 bg-white text-black">
@@ -102,10 +122,10 @@ export default function Home() {
     );
   }
 
-  // ---------------- 계산기 화면 ----------------
   return (
     <main className="min-h-screen py-10 px-6 bg-white text-black">
       <div className="max-w-3xl mx-auto space-y-8">
+
         <button
           onClick={() => {
             setSelectedSchoolId("");
@@ -126,49 +146,33 @@ export default function Home() {
           return (
             <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
 
-              {/* 3학년 2학기 체크박스 항상 표시 */}
               {isThirdSecond && (
                 <div className="mb-4">
                   <label className="flex items-center gap-2 font-semibold text-blue-700">
                     <input
                       type="checkbox"
                       checked={enableThirdSecond}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setEnableThirdSecond(checked);
-
-                        // 체크 해제 시 점수 초기화
-                        if (!checked) {
-                          setGrades((prev) => ({
-                            ...prev,
-                            [sem]: {},
-                          }));
-                          setSelectedOptional((prev) => ({
-                            ...prev,
-                            [sem]: "",
-                          }));
-                        }
-                      }}
+                      onChange={(e) =>
+                        setEnableThirdSecond(e.target.checked)
+                      }
                     />
                     3학년 2학기 성적 입력
                   </label>
                 </div>
               )}
 
-              {/* 3-2이고 체크 안되어 있으면 입력 숨김 */}
               {isThirdSecond && !enableThirdSecond ? null : (
                 <>
                   <p className="font-bold mb-3 text-blue-700">{sem}</p>
 
-                  {/* 필수 과목 */}
                   <div className="grid grid-cols-4 gap-3 mb-4">
                     {coreSubjects.map((subj) => (
                       <input
                         key={subj.id}
                         type="number"
-                        placeholder={subj.name}
                         min={0}
                         max={100}
+                        placeholder={subj.name}
                         className="border p-2 rounded text-center"
                         onChange={(e) =>
                           setGrades((prev) => ({
@@ -183,16 +187,14 @@ export default function Home() {
                     ))}
                   </div>
 
-                  {/* 선택 과목 선택 */}
                   <select
-                    value={selectedOptional[sem] || ""}
+                    className="border p-2 rounded mb-3"
                     onChange={(e) =>
                       setSelectedOptional((prev) => ({
                         ...prev,
                         [sem]: e.target.value,
                       }))
                     }
-                    className="border p-2 rounded mb-3"
                   >
                     <option value="">선택과목 선택</option>
                     {optionalSubjects.map((subj) => (
@@ -202,18 +204,13 @@ export default function Home() {
                     ))}
                   </select>
 
-                  {/* 선택 과목 점수 입력 */}
                   {selectedOptional[sem] &&
                     selectedOptional[sem] !== "none" && (
                       <input
                         type="number"
-                        placeholder={
-                          optionalSubjects.find(
-                            (s) => s.id === selectedOptional[sem]
-                          )?.name
-                        }
                         min={0}
                         max={100}
+                        placeholder={selectedOptional[sem]}
                         className="border p-2 rounded text-center w-full"
                         onChange={(e) =>
                           setGrades((prev) => ({
