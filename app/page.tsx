@@ -276,6 +276,9 @@ export default function Home() {
           </div>
         )}
       </div>
+      <footer className="mt-16 py-6 text-center text-sm text-gray-500">
+  © 2026 염우진. All rights reserved.
+      </footer>
     </main>
   );
 }
