@@ -15,11 +15,11 @@ export default function Home() {
   ];
 
   const subjects = [
-    { id: "korean", name: "국어", placeholderColor: "text-red-400" },
-    { id: "english", name: "영어", placeholderColor: "text-blue-400" },
-    { id: "math", name: "수학", placeholderColor: "text-green-400" },
-    { id: "science", name: "과학", placeholderColor: "text-yellow-400" },
-    { id: "social", name: "사회", placeholderColor: "text-purple-400" },
+    { id: "korean", name: "국어" },
+    { id: "english", name: "영어" },
+    { id: "math", name: "수학" },
+    { id: "science", name: "과학" },
+    { id: "social", name: "사회" },
   ] as const;
 
   const [selectedSchoolId, setSelectedSchoolId] = useState("");
@@ -107,7 +107,7 @@ export default function Home() {
                   key={subj.id}
                   type="number"
                   placeholder={subj.name}
-                  className={`border border-gray-300 p-2 rounded text-center font-semibold text-blue-900 placeholder-${subj.placeholderColor} focus:outline-none focus:ring-2 focus:ring-blue-300`}
+                  className="border border-gray-300 p-2 rounded text-center font-semibold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-300"
                   onChange={e =>
                     setGrades(prev => ({
                       ...prev,
@@ -127,11 +127,31 @@ export default function Home() {
           합격률 분석
         </button>
 
+        {/* 결과 창 */}
         {result && (
-          <div className="bg-gray-100 p-6 rounded-xl shadow-lg space-y-3 text-center">
-            <p className="font-extrabold text-xl text-blue-900">예측 결과</p>
-            <p className="text-red-600 font-bold text-lg">점수: {result.score}</p>
-            <p className="text-green-600 font-bold text-lg">합격 확률: {result.probability}%</p>
+          <div className="bg-gray-50 p-6 rounded-xl shadow-lg space-y-4">
+            {/* 상단: 학교명 + 합격 분석 */}
+            <p className="font-extrabold text-xl text-blue-900">{selectedSchool.name} 합격 분석</p>
+
+            {/* 중간: 점수/acceptance */}
+            <div className="flex justify-around text-center text-black">
+              <div>
+                <p className="font-semibold text-gray-700">점수</p>
+                <p className="text-lg font-bold text-blue-800">{result.score}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-gray-700">Acceptance</p>
+                <p className="text-lg font-bold text-blue-800">{result.probability}%</p>
+              </div>
+            </div>
+
+            {/* 하단: 합격률 바 */}
+            <div className="w-full bg-gray-200 rounded-full h-5">
+              <div
+                className="bg-blue-700 h-5 rounded-full transition-all duration-500"
+                style={{ width: `${result.probability}%` }}
+              ></div>
+            </div>
           </div>
         )}
       </div>
