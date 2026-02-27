@@ -1,29 +1,28 @@
 export type SubjectWeights = {
-  korean: number;
-  math: number;
-  english: number;
-  science: number;
-  social: number;
-};
+  korean: number
+  math: number
+  english: number
+  science: number
+  social: number
+}
 
 export type GradeWeights = {
-  semesterWeights: number[];
-};
+  semesterWeights: number[]
+}
 
 export type School = {
-  id: string;
-  name: string;
-  type: '과학고' | '외고';
-  location: string;
-  studentCount: string;
-  history: string;
-  description: string;
-  subjectWeights: SubjectWeights;
-  gradeWeights: GradeWeights;
-};
+  id: string
+  name: string
+  type: '과학고' | '외고'
+  location: string
+  studentCount: string
+  history: string
+  description: string
+  subjectWeights: SubjectWeights
+  gradeWeights: GradeWeights
+}
 
 export const schools: School[] = [
-  // ===== 과학고 (6개) =====
   {
     id: 'seoul-science',
     name: '서울과학고등학교',
@@ -90,7 +89,6 @@ export const schools: School[] = [
     subjectWeights: { korean: 1, math: 2.3, english: 1, science: 2.3, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
-
   {
     id: 'incheon-haneul',
     name: '인천하늘고등학교',
@@ -103,29 +101,27 @@ export const schools: School[] = [
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
-  id: 'sejong-science',
-  name: '세종과학고등학교',
-  type: '과학고',
-  location: '서울특별시 구로구',
-  studentCount: '약 360명',
-  history: '1989년 개교',
-  description: '서울 서남권 대표 과학고로, 수학·과학 심화 연구 활동이 활발한 학교입니다.',
-  subjectWeights: { korean: 1, math: 2.2, english: 1, science: 2.3, social: 0.5 },
-  gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
-},
-{
-  id: 'hansung-science',
-  name: '한성과학고등학교',
-  type: '과학고',
-  location: '서울특별시 성북구',
-  studentCount: '약 330명',
-  history: '1992년 개교',
-  description: '기초과학 중심 교육과 연구 활동을 강조하는 서울권 명문 과학고입니다.',
-  subjectWeights: { korean: 1, math: 2.1, english: 1, science: 2.2, social: 0.5 },
-  gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
-},
-  
-  // ===== 외국어고 (6개) =====
+    id: 'sejong-science',
+    name: '세종과학고등학교',
+    type: '과학고',
+    location: '서울특별시 구로구',
+    studentCount: '약 360명',
+    history: '1989년 개교',
+    description: '서울 서남권 대표 과학고로, 수학·과학 심화 연구 활동이 활발한 학교입니다.',
+    subjectWeights: { korean: 1, math: 2.2, english: 1, science: 2.3, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+  },
+  {
+    id: 'hansung-science',
+    name: '한성과학고등학교',
+    type: '과학고',
+    location: '서울특별시 성북구',
+    studentCount: '약 330명',
+    history: '1992년 개교',
+    description: '기초과학 중심 교육과 연구 활동을 강조하는 서울권 명문 과학고입니다.',
+    subjectWeights: { korean: 1, math: 2.1, english: 1, science: 2.2, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+  },
   {
     id: 'seoul-foreign',
     name: '서울외국어고등학교',
@@ -193,18 +189,16 @@ export const schools: School[] = [
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
   {
-    id: "suwon-fl",
-    name: "수원외국어고등학교",
-    type: "외고",
-    location: "경기도 수원시",
-    studentCount: "약 650명",
-    history: "2001년 개교",
-    description: "경기권 대표 외고.",
+    id: 'suwon-fl',
+    name: '수원외국어고등학교',
+    type: '외고',
+    location: '경기도 수원시',
+    studentCount: '약 650명',
+    history: '2001년 개교',
+    description: '경기권 대표 외고.',
     subjectWeights: { korean: 1.5, math: 1, english: 2.3, science: 0.6, social: 1 },
     gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
   },
-
-  // ===== 반도체/공업 특화 학교 5곳 =====
   {
     id: 'incheon-semiconductor',
     name: '인천공업고등학교(반도체 특화)',
@@ -260,4 +254,4 @@ export const schools: School[] = [
     subjectWeights: { korean: 1, math: 2.3, english: 1, science: 2.5, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
-];
+]
