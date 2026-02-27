@@ -6,17 +6,8 @@ import {
   calculateScore,
   calculateAcceptanceProbability,
   GradeSemesterInput,
+  SubjectScore,
 } from "../lib/calculateScore";
-
-type SubjectScore = {
-  korean: number;
-  english: number;
-  math: number;
-  science: number;
-  social: number;
-  history?: number;
-  hanmun?: number;
-};
 
 const createEmptySemester = (): SubjectScore => ({
   korean: 0,
@@ -51,25 +42,17 @@ export default function Home() {
   ];
 
   const [enableThirdSecond, setEnableThirdSecond] = useState(false);
-  const [selectedOptional, setSelectedOptional] = useState<
-    Record<string, string>
-  >({});
+  const [selectedOptional, setSelectedOptional] = useState<Record<string, string>>({});
 
   const [grades, setGrades] = useState<GradeSemesterInput>(
     semesters.reduce(
-      (acc, sem) => ({
-        ...acc,
-        [sem]: createEmptySemester(),
-      }),
+      (acc, sem) => ({ ...acc, [sem]: createEmptySemester() }),
       {} as GradeSemesterInput
     )
   );
 
   const [selectedSchoolId, setSelectedSchoolId] = useState("");
-  const [result, setResult] = useState<{
-    score: number;
-    probability: number;
-  } | null>(null);
+  const [result, setResult] = useState<{ score: number; probability: number } | null>(null);
 
   const selectedSchool = useMemo(
     () => schools.find((s) => s.id === selectedSchoolId),
@@ -79,16 +62,39 @@ export default function Home() {
   function handleCalculate() {
     if (!selectedSchool) return;
 
-    const filteredGrades: GradeSemesterInput = { ...grades };
+    // 3학년 2학기 미체크 시 키 자체를 제거
+    const { "3학년 2학기": _removed, ...rest } = grades;
+    const filteredGrades: Partial<GradeSemesterInput> = enableThirdSecond
+      ? { ...grades }
+      : rest;
 
-    // ✅ 3학년 2학기 체크 안 하면 완전 제외
-    if (!enableThirdSecond) {
-      delete filteredGrades["3학년 2학기"];
+    // 선택과목 처리: 각 학기에서 선택된 선택과목 점수를 반영하고
+    // social/history/hanmun 중 선택된 것만 남김
+    const processedGrades: Partial<GradeSemesterInput> = {};
+    for (const sem of Object.keys(filteredGrades) as (keyof GradeSemesterInput)[]) {
+      const base = { ...filteredGrades[sem]! };
+      const optional = selectedOptional[sem];
+
+      // 선택과목이 없거나 none이면 social만 남김
+      if (!optional || optional === "none") {
+        base.history = undefined;
+        base.hanmun = undefined;
+      } else if (optional === "social") {
+        base.history = undefined;
+        base.hanmun = undefined;
+      } else if (optional === "history") {
+        base.social = 0;
+        base.hanmun = undefined;
+      } else if (optional === "hanmun") {
+        base.social = 0;
+        base.history = undefined;
+      }
+
+      processedGrades[sem] = base;
     }
 
-    const score = calculateScore(selectedSchool, filteredGrades);
+    const score = calculateScore(selectedSchool, processedGrades);
     const probability = calculateAcceptanceProbability(selectedSchool, score);
-
     setResult({ score, probability });
   }
 
@@ -99,21 +105,16 @@ export default function Home() {
           <h1 className="text-4xl font-extrabold text-center text-blue-900">
             지원 학교 선택
           </h1>
-
           <div className="grid md:grid-cols-3 gap-6">
             {schools.map((school) => (
               <button
                 key={school.id}
                 onClick={() => setSelectedSchoolId(school.id)}
-                className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition"
+                className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition text-left"
               >
                 <p className="text-sm text-gray-500">{school.type}</p>
-                <p className="font-extrabold text-xl text-blue-800 mt-1">
-                  {school.name}
-                </p>
-                <p className="text-sm text-gray-400 mt-1">
-                  {school.location}
-                </p>
+                <p className="font-extrabold text-xl text-blue-800 mt-1">{school.name}</p>
+                <p className="text-sm text-gray-400 mt-1">{school.location}</p>
               </button>
             ))}
           </div>
@@ -125,57 +126,35 @@ export default function Home() {
   return (
     <main className="min-h-screen py-10 px-6 bg-white text-black">
       <div className="max-w-3xl mx-auto space-y-8">
-
-        {/* 학교 다시 선택 */}
         <button
-          onClick={() => {
-            setSelectedSchoolId("");
-            setResult(null);
-          }}
+          onClick={() => { setSelectedSchoolId(""); setResult(null); }}
           className="text-sm text-blue-600 font-semibold hover:underline"
         >
           ← 학교 다시 선택
         </button>
 
-        {/* 학교 정보 */}
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 shadow-md space-y-3">
-          <h1 className="text-3xl font-extrabold text-blue-900">
-            {selectedSchool.name}
-          </h1>
-          <p className="text-sm text-gray-600">
-            📍 {selectedSchool.location}
-          </p>
-          <p className="text-sm text-gray-600">
-            👥 {selectedSchool.studentCount}
-          </p>
-          <p className="text-sm text-gray-600">
-            🏫 {selectedSchool.history}
-          </p>
-          <p className="text-gray-800 leading-relaxed mt-2">
-            {selectedSchool.description}
-          </p>
+          <h1 className="text-3xl font-extrabold text-blue-900">{selectedSchool.name}</h1>
+          <p className="text-sm text-gray-600">📍 {selectedSchool.location}</p>
+          <p className="text-sm text-gray-600">👥 {selectedSchool.studentCount}</p>
+          <p className="text-sm text-gray-600">🏫 {selectedSchool.history}</p>
+          <p className="text-gray-800 leading-relaxed mt-2">{selectedSchool.description}</p>
         </div>
 
-        <h2 className="text-2xl font-bold text-blue-800 mt-6">
-          합격률 계산기
-        </h2>
+        <h2 className="text-2xl font-bold text-blue-800 mt-6">합격률 계산기</h2>
 
-        {/* 학기 입력 */}
         {semesters.map((sem) => {
           const isThirdSecond = sem === "3학년 2학기";
 
           return (
             <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
-
               {isThirdSecond && (
                 <div className="mb-4">
                   <label className="flex items-center gap-2 font-semibold text-blue-700">
                     <input
                       type="checkbox"
                       checked={enableThirdSecond}
-                      onChange={(e) =>
-                        setEnableThirdSecond(e.target.checked)
-                      }
+                      onChange={(e) => setEnableThirdSecond(e.target.checked)}
                     />
                     3학년 2학기 성적 입력
                   </label>
@@ -186,7 +165,7 @@ export default function Home() {
                 <>
                   <p className="font-bold mb-3 text-blue-700">{sem}</p>
 
-                  <div className="grid grid-cols-4 gap-3">
+                  <div className="grid grid-cols-4 gap-3 mb-4">
                     {coreSubjects.map((subj) => (
                       <input
                         key={subj.id}
@@ -207,13 +186,58 @@ export default function Home() {
                       />
                     ))}
                   </div>
+
+                  <select
+                    className="border p-2 rounded mb-3"
+                    value={selectedOptional[sem] ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSelectedOptional((prev) => ({ ...prev, [sem]: val }));
+                      // 선택과목 바꿀 때 기존 선택과목 점수 초기화
+                      setGrades((prev) => ({
+                        ...prev,
+                        [sem]: {
+                          ...prev[sem],
+                          social: 0,
+                          history: undefined,
+                          hanmun: undefined,
+                        },
+                      }));
+                    }}
+                  >
+                    <option value="">선택과목 선택</option>
+                    {optionalSubjects.map((subj) => (
+                      <option key={subj.id} value={subj.id}>
+                        {subj.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {selectedOptional[sem] && selectedOptional[sem] !== "none" && (
+                    <input
+                      key={selectedOptional[sem]}
+                      type="number"
+                      min={0}
+                      max={100}
+                      placeholder={`${optionalSubjects.find(s => s.id === selectedOptional[sem])?.name} 점수`}
+                      className="border p-2 rounded text-center w-full"
+                      onChange={(e) =>
+                        setGrades((prev) => ({
+                          ...prev,
+                          [sem]: {
+                            ...prev[sem],
+                            [selectedOptional[sem]]: Number(e.target.value),
+                          },
+                        }))
+                      }
+                    />
+                  )}
                 </>
               )}
             </div>
           );
         })}
 
-        {/* 계산 버튼 */}
         <button
           onClick={handleCalculate}
           className="w-full py-4 bg-blue-800 text-white rounded-xl font-bold hover:bg-blue-900 transition"
@@ -221,28 +245,21 @@ export default function Home() {
           합격률 분석
         </button>
 
-        {/* 결과 */}
         {result && (
           <div className="bg-gray-50 p-6 rounded-xl shadow-lg">
             <p className="font-extrabold text-xl text-blue-900">
               {selectedSchool.name} 합격 분석
             </p>
-
             <div className="flex justify-around mt-4">
-              <div>
-                <p>점수</p>
-                <p className="font-bold text-blue-800">
-                  {result.score}
-                </p>
+              <div className="text-center">
+                <p className="text-gray-500 text-sm">점수</p>
+                <p className="font-bold text-2xl text-blue-800">{result.score}</p>
               </div>
-              <div>
-                <p>합격 확률</p>
-                <p className="font-bold text-blue-800">
-                  {result.probability}%
-                </p>
+              <div className="text-center">
+                <p className="text-gray-500 text-sm">합격 확률</p>
+                <p className="font-bold text-2xl text-blue-800">{result.probability}%</p>
               </div>
             </div>
-
             <div className="w-full bg-gray-200 rounded-full h-5 mt-4">
               <div
                 className="bg-blue-700 h-5 rounded-full transition-all duration-500"
@@ -251,10 +268,8 @@ export default function Home() {
             </div>
           </div>
         )}
-
       </div>
 
-      {/* 🔥 저작권 footer 복구 */}
       <footer className="mt-16 py-6 text-center text-sm text-gray-500">
         © 2026 염우진. All rights reserved.
       </footer>
