@@ -80,7 +80,7 @@ export default function Home() {
 
     const filteredGrades = { ...grades };
 
-    // 🔥 3학년 2학기 체크 안하면 완전 제거
+    // ✅ 3학년 2학기 체크 안 하면 완전 제외
     if (!enableThirdSecond) {
       delete filteredGrades["3학년 2학기"];
     }
@@ -122,7 +122,6 @@ export default function Home() {
   return (
     <main className="min-h-screen py-10 px-6 bg-white text-black">
       <div className="max-w-3xl mx-auto space-y-8">
-
         <button
           onClick={() => {
             setSelectedSchoolId("");
@@ -133,6 +132,7 @@ export default function Home() {
           ← 학교 다시 선택
         </button>
 
+        {/* 학교 정보 */}
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 shadow-md space-y-3">
           <h1 className="text-3xl font-extrabold text-blue-900">
             {selectedSchool.name}
@@ -154,7 +154,6 @@ export default function Home() {
 
           return (
             <div key={sem} className="bg-gray-50 p-5 rounded-xl shadow-md">
-
               {isThirdSecond && (
                 <div className="mb-4">
                   <label className="flex items-center gap-2 font-semibold text-blue-700">
@@ -172,6 +171,7 @@ export default function Home() {
                 <>
                   <p className="font-bold mb-3 text-blue-700">{sem}</p>
 
+                  {/* 핵심 과목 */}
                   <div className="grid grid-cols-4 gap-3 mb-4">
                     {coreSubjects.map((subj) => (
                       <input
@@ -194,14 +194,28 @@ export default function Home() {
                     ))}
                   </div>
 
+                  {/* 선택 과목 */}
                   <select
                     className="border p-2 rounded mb-3"
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const value = e.target.value;
+
                       setSelectedOptional((prev) => ({
                         ...prev,
-                        [sem]: e.target.value,
-                      }))
-                    }
+                        [sem]: value,
+                      }));
+
+                      // 🔥 선택과목 변경 시 기존 값 초기화
+                      setGrades((prev) => ({
+                        ...prev,
+                        [sem]: {
+                          ...prev[sem],
+                          social: undefined,
+                          history: undefined,
+                          hanmun: undefined,
+                        },
+                      }));
+                    }}
                   >
                     <option value="">선택과목 선택</option>
                     {optionalSubjects.map((subj) => (
@@ -217,7 +231,7 @@ export default function Home() {
                         type="number"
                         min={0}
                         max={100}
-                        placeholder={selectedOptional[sem]}
+                        placeholder="선택과목 점수"
                         className="border p-2 rounded text-center w-full"
                         onChange={(e) =>
                           setGrades((prev) => ({
@@ -256,7 +270,9 @@ export default function Home() {
               </div>
               <div>
                 <p>합격 확률</p>
-                <p className="font-bold text-blue-800">{result.probability}%</p>
+                <p className="font-bold text-blue-800">
+                  {result.probability}%
+                </p>
               </div>
             </div>
 
