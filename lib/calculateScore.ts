@@ -16,7 +16,7 @@ export type GradeSemesterInput = {
   '2학년 1학기': SubjectScore
   '2학년 2학기': SubjectScore
   '3학년 1학기': SubjectScore
-  '3학년 2학기'?: SubjectScore  // ← optional로 변경
+  '3학년 2학기'?: SubjectScore
 }
 
 export const schoolCutlines: Record<string, number> = {
@@ -33,7 +33,7 @@ export const schoolCutlines: Record<string, number> = {
   'busan-foreign': 92,
   'daewon-foreign': 92,
   'hanyoung-foreign': 91,
-  'goyang-foreign': 90,       // ← 누락됐던 학교들 추가
+  'goyang-foreign': 90,
   'sungnam-foreign': 89,
   'suwon-fl': 88,
   'incheon-semiconductor': 88,
@@ -63,28 +63,30 @@ export function calculateScore(
 
   semKeys.forEach((key, i) => {
     const sem = grades[key]
-    if (!sem) return  // ← 3학년 2학기 없으면 완전히 스킵
+    if (!sem) return
 
     let subSum = 0
     let subW = 0
 
-    // 핵심 과목
-    const coreSubjects: (keyof SubjectScore)[] = ['korean', 'math', 'english', 'science', 'social']
+    const coreSubjects: (keyof SubjectScore)[] = ['korean', 'math', 'english', 'science']
     for (const subj of coreSubjects) {
       const score = sem[subj]
-      if (score === undefined) continue
-      subSum += score * subjectWeights[subj]
-      subW += subjectWeights[subj]
+      if (score === undefined || score === 0) continue
+      subSum += (score as number) * subjectWeights[subj as keyof typeof subjectWeights]
+      subW += subjectWeights[subj as keyof typeof subjectWeights]
     }
 
-    // 선택과목 (사회와 동일한 가중치 적용)
-    const optionalSubjects: (keyof SubjectScore)[] = ['history', 'hanmun']
-    for (const subj of optionalSubjects) {
+    // social / history / hanmun 중 입력된 것만 사용 (중복 방지)
+    const optionalGroup: (keyof SubjectScore)[] = ['social', 'history', 'hanmun']
+    let optionalAdded = false
+    for (const subj of optionalGroup) {
       const score = sem[subj]
-      if (score === undefined || score === 0) continue
-      const w = subjectWeights['social']  // 선택과목은 사회 가중치로 대체
-      subSum += score * w
-      subW += w
+      if (score !== undefined && score > 0) {
+        subSum += (score as number) * subjectWeights.social
+        subW += subjectWeights.social
+        optionalAdded = true
+        break // 학기당 선택과목 하나만 반영
+      }
     }
 
     if (subW === 0) return
@@ -95,9 +97,9 @@ export function calculateScore(
     totalWeight += semWeight
   })
 
-  // 사용된 학기 가중치 합으로 정규화 (3학년 2학기 빠진 경우 보정)
   if (totalWeight === 0) return 0
-  const normalized = (total / totalWeight) * 1  // 100점 기준 유지
+
+  const normalized = total / totalWeight
   return Math.round(normalized * 100) / 100
 }
 
