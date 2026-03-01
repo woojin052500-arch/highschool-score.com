@@ -62,20 +62,16 @@ export default function Home() {
   function handleCalculate() {
     if (!selectedSchool) return;
 
-    // 3학년 2학기 미체크 시 키 자체를 제거
     const { "3학년 2학기": _removed, ...rest } = grades;
     const filteredGrades: Partial<GradeSemesterInput> = enableThirdSecond
       ? { ...grades }
       : rest;
 
-    // 선택과목 처리: 각 학기에서 선택된 선택과목 점수를 반영하고
-    // social/history/hanmun 중 선택된 것만 남김
     const processedGrades: Partial<GradeSemesterInput> = {};
     for (const sem of Object.keys(filteredGrades) as (keyof GradeSemesterInput)[]) {
       const base = { ...filteredGrades[sem]! };
       const optional = selectedOptional[sem];
 
-      // 선택과목이 없거나 none이면 social만 남김
       if (!optional || optional === "none") {
         base.history = undefined;
         base.hanmun = undefined;
@@ -98,10 +94,11 @@ export default function Home() {
     setResult({ score, probability });
   }
 
+  // --- 첫 번째 페이지 (학교 선택 화면) ---
   if (!selectedSchool) {
     return (
-      <main className="min-h-screen p-6 bg-white text-black">
-        <div className="max-w-5xl mx-auto space-y-8">
+      <main className="min-h-screen p-6 bg-white text-black flex flex-col">
+        <div className="max-w-5xl mx-auto space-y-8 flex-grow">
           <h1 className="text-4xl font-extrabold text-center text-blue-900">
             지원 학교 선택
           </h1>
@@ -119,24 +116,30 @@ export default function Home() {
             ))}
           </div>
         </div>
+
+        {/* 첫 페이지 하단 푸터 추가 */}
+        <footer className="mt-16 py-6 text-center text-sm text-gray-500">
+          © 2026 염우진. All rights reserved.
+        </footer>
       </main>
     );
   }
 
+  // --- 두 번째 페이지 (성적 입력 및 결과 화면) ---
   return (
-    <main className="min-h-screen py-10 px-6 bg-white text-black">
-      <div className="max-w-3xl mx-auto space-y-8">
+    <main className="min-h-screen py-10 px-6 bg-white text-black flex flex-col">
+      <div className="max-w-3xl mx-auto space-y-8 flex-grow">
         <button
           onClick={() => { setSelectedSchoolId(""); setResult(null); }}
           className="text-sm text-blue-600 font-semibold hover:underline"
         >
-          ← 학교 다시 선택
+          &larr; 학교 다시 선택
         </button>
 
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 shadow-md space-y-3">
           <h1 className="text-3xl font-extrabold text-blue-900">{selectedSchool.name}</h1>
           <p className="text-sm text-gray-600">📍 {selectedSchool.location}</p>
-          <p className="text-sm text-gray-600">👥 {selectedSchool.studentCount}</p>
+          <p className="text-sm text-gray-600">&👥 {selectedSchool.studentCount}</p>
           <p className="text-sm text-gray-600">🏫 {selectedSchool.history}</p>
           <p className="text-gray-800 leading-relaxed mt-2">{selectedSchool.description}</p>
         </div>
@@ -193,7 +196,6 @@ export default function Home() {
                     onChange={(e) => {
                       const val = e.target.value;
                       setSelectedOptional((prev) => ({ ...prev, [sem]: val }));
-                      // 선택과목 바꿀 때 기존 선택과목 점수 초기화
                       setGrades((prev) => ({
                         ...prev,
                         [sem]: {
@@ -270,6 +272,7 @@ export default function Home() {
         )}
       </div>
 
+      {/* 결과 페이지 하단 푸터 */}
       <footer className="mt-16 py-6 text-center text-sm text-gray-500">
         © 2026 염우진. All rights reserved.
       </footer>
