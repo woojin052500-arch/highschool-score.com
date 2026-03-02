@@ -11,11 +11,9 @@ import {
   ScoreAnalysis,
 } from "../lib/calculateScore";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode = "home" | "calculator" | "recommend";
 type SchoolType = "전체" | "과학고" | "외고" | "국제고";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const createEmptySemester = (): SubjectScore => ({
   korean: 0, english: 0, math: 0, science: 0, social: 0,
 });
@@ -32,12 +30,14 @@ const CORE_SUBJECTS = [
   { id: "math", name: "수학" },
   { id: "science", name: "과학" },
 ];
+
 const OPTIONAL_SUBJECTS = [
   { id: "none", name: "선택과목 없음" },
   { id: "social", name: "사회" },
   { id: "history", name: "역사" },
   { id: "hanmun", name: "한문" },
 ];
+
 const REGIONS = ["전체", "서울", "경기", "인천", "부산", "대전", "대구", "광주", "전북"];
 
 function recommendSchools(
@@ -58,7 +58,35 @@ function recommendSchools(
     .slice(0, 9);
 }
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+function buildProcessedGrades(
+  raw: GradeSemesterInput,
+  optional: Record<string, string>,
+  maxYear: number
+): Partial<GradeSemesterInput> {
+  const sems = SEMESTER_LABELS.filter((s) => parseInt(s[0]) <= maxYear);
+  const result: Partial<GradeSemesterInput> = {};
+  for (const sem of sems) {
+    const base = { ...raw[sem] };
+    const opt = optional[sem];
+    if (!opt || opt === "none") {
+      base.history = undefined;
+      base.hanmun = undefined;
+    } else if (opt === "social") {
+      base.history = undefined;
+      base.hanmun = undefined;
+    } else if (opt === "history") {
+      base.social = 0;
+      base.hanmun = undefined;
+    } else if (opt === "hanmun") {
+      base.social = 0;
+      base.history = undefined;
+    }
+    result[sem] = base;
+  }
+  return result;
+}
+
+// ── GradeInput ────────────────────────────────────────────────────────────────
 function GradeInput({
   gradeYear,
   grades,
@@ -72,28 +100,24 @@ function GradeInput({
   selectedOptional: Record<string, string>;
   setSelectedOptional: (o: Record<string, string>) => void;
 }) {
-  const sems = SEMESTER_LABELS.filter((s) => {
-    const yr = parseInt(s[0]);
-    return yr <= gradeYear;
-  });
-
+  const sems = SEMESTER_LABELS.filter((s) => parseInt(s[0]) <= gradeYear);
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {sems.map((sem) => (
-        <div key={sem} className="grade-card">
-          <div className="grade-card-header">
-            <span className="sem-badge">{sem}</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+        <div key={sem} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <span className="inline-block bg-blue-800 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+            {sem}
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             {CORE_SUBJECTS.map((subj) => (
-              <div key={subj.id} className="input-wrap">
-                <label className="input-label">{subj.name}</label>
+              <div key={subj.id} className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-gray-500">{subj.name}</label>
                 <input
                   type="number"
                   min={0}
                   max={100}
                   placeholder="0"
-                  className="score-input"
+                  className="border border-gray-200 rounded-lg px-3 py-2 text-center text-sm focus:outline-none focus:border-blue-500 bg-gray-50"
                   onChange={(e) =>
                     setGrades({
                       ...grades,
@@ -105,10 +129,10 @@ function GradeInput({
             ))}
           </div>
           <div className="flex flex-wrap gap-3 items-end">
-            <div className="input-wrap">
-              <label className="input-label">선택과목</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-gray-500">선택과목</label>
               <select
-                className="score-select"
+                className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:border-blue-500"
                 value={selectedOptional[sem] ?? "none"}
                 onChange={(e) => {
                   setSelectedOptional({ ...selectedOptional, [sem]: e.target.value });
@@ -124,8 +148,8 @@ function GradeInput({
               </select>
             </div>
             {selectedOptional[sem] && selectedOptional[sem] !== "none" && (
-              <div className="input-wrap">
-                <label className="input-label">
+              <div className="flex flex-col gap-1 flex-1">
+                <label className="text-xs font-semibold text-gray-500">
                   {OPTIONAL_SUBJECTS.find((s) => s.id === selectedOptional[sem])?.name} 점수
                 </label>
                 <input
@@ -133,7 +157,7 @@ function GradeInput({
                   min={0}
                   max={100}
                   placeholder="0"
-                  className="score-input"
+                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:border-blue-500 w-full"
                   onChange={(e) =>
                     setGrades({
                       ...grades,
@@ -153,72 +177,68 @@ function GradeInput({
   );
 }
 
+// ── AnalysisPanel ─────────────────────────────────────────────────────────────
 function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
-  const trendIcon =
-    analysis.trend === "상승" ? "↗" : analysis.trend === "하락" ? "↘" : "→";
   const trendColor =
-    analysis.trend === "상승"
-      ? "#22c55e"
-      : analysis.trend === "하락"
-        ? "#ef4444"
-        : "#f59e0b";
-
-  const maxAvg = Math.max(...Object.values(analysis.subjectAverages).filter((v) => v > 0), 1);
+    analysis.trend === "상승" ? "text-green-600" :
+    analysis.trend === "하락" ? "text-red-500" : "text-yellow-500";
+  const trendArrow =
+    analysis.trend === "상승" ? "▲" : analysis.trend === "하락" ? "▼" : "▶";
 
   return (
-    <div className="analysis-panel">
-      <h3 className="analysis-title">📊 성적 분석</h3>
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+      <h3 className="text-lg font-extrabold text-blue-900">성적 분석</h3>
 
-      {/* 성적 추이 */}
-      <div className="trend-row">
-        <span className="trend-icon" style={{ color: trendColor }}>{trendIcon}</span>
-        <span className="trend-label">
-          성적 추이: <strong style={{ color: trendColor }}>{analysis.trend}</strong>
+      <div className="bg-blue-50 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
+        <span className={`font-extrabold text-lg ${trendColor}`}>{trendArrow}</span>
+        <span className="font-bold text-gray-700 text-sm">
+          성적 추이: <span className={`font-extrabold ${trendColor}`}>{analysis.trend}</span>
         </span>
-        <span className="trend-detail">{analysis.trendDetail}</span>
+        <span className="text-sm text-gray-500 ml-auto">{analysis.trendDetail}</span>
       </div>
 
-      {/* 강점/약점 */}
-      <div className="sw-row">
-        <div className="sw-box strength">
-          <p className="sw-title">💪 강점 과목</p>
-          {analysis.strengths.map((s) => (
-            <span key={s} className="sw-chip strength-chip">{s}</span>
-          ))}
+      <div className="flex gap-3 flex-wrap">
+        <div className="flex-1 min-w-32 bg-green-50 border border-green-100 rounded-xl p-4">
+          <p className="text-xs font-bold text-green-700 mb-2">강점 과목</p>
+          <div className="flex flex-wrap gap-1">
+            {analysis.strengths.map((s) => (
+              <span key={s} className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full">{s}</span>
+            ))}
+          </div>
         </div>
-        <div className="sw-box weakness">
-          <p className="sw-title">⚠️ 취약 과목</p>
-          {analysis.weaknesses.map((s) => (
-            <span key={s} className="sw-chip weakness-chip">{s}</span>
-          ))}
+        <div className="flex-1 min-w-32 bg-red-50 border border-red-100 rounded-xl p-4">
+          <p className="text-xs font-bold text-red-600 mb-2">취약 과목</p>
+          <div className="flex flex-wrap gap-1">
+            {analysis.weaknesses.map((s) => (
+              <span key={s} className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full">{s}</span>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 과목별 평균 바 차트 */}
-      <div className="bar-chart">
+      <div className="space-y-2">
         {Object.entries(analysis.subjectAverages)
           .filter(([, v]) => v > 0)
           .map(([name, val]) => (
-            <div key={name} className="bar-row">
-              <span className="bar-label">{name}</span>
-              <div className="bar-track">
+            <div key={name} className="flex items-center gap-3">
+              <span className="w-8 text-xs text-right text-gray-500 shrink-0">{name}</span>
+              <div className="flex-1 bg-gray-100 rounded-full h-2">
                 <div
-                  className="bar-fill"
-                  style={{ width: `${(val / 100) * 100}%` }}
+                  className="bg-blue-700 h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${val}%` }}
                 />
               </div>
-              <span className="bar-value">{val}</span>
+              <span className="w-8 text-xs font-bold text-blue-800 shrink-0">{val}</span>
             </div>
           ))}
       </div>
 
-      {/* 학기별 성적 */}
       {analysis.semesterScores.length > 1 && (
-        <div className="sem-scores">
+        <div className="flex flex-wrap gap-2 bg-gray-50 rounded-xl p-3">
           {analysis.semesterScores.map((s, i) => (
-            <div key={i} className="sem-score-item">
-              <span className="sem-score-label">{SEMESTER_LABELS[i]?.slice(3)}</span>
-              <span className="sem-score-val">{s}</span>
+            <div key={i} className="flex flex-col items-center flex-1 min-w-12">
+              <span className="text-xs text-gray-400">{SEMESTER_LABELS[i]?.slice(3)}</span>
+              <span className="text-base font-extrabold text-blue-800">{s}</span>
             </div>
           ))}
         </div>
@@ -227,11 +247,33 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
   );
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
+// ── Footer ────────────────────────────────────────────────────────────────────
+function Footer() {
+  return (
+    <footer className="mt-12 py-6 border-t border-gray-200 text-center text-sm text-gray-400 space-y-2">
+      <p>© 2026 염우진 · All rights reserved</p>
+      <div className="flex justify-center gap-6 flex-wrap">
+        <a href="mailto:woojin052501@gmail.com" className="hover:text-blue-700 transition-colors">
+          woojin052501@gmail.com
+        </a>
+        <a
+          href="https://instagram.com/dev_wj25"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-blue-700 transition-colors"
+        >
+          @dev_wj25
+        </a>
+      </div>
+    </footer>
+  );
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
 export default function Home() {
   const [mode, setMode] = useState<AppMode>("home");
 
-  // ── Calculator state
+  // Calculator state
   const [selectedSchoolId, setSelectedSchoolId] = useState("");
   const [schoolFilter, setSchoolFilter] = useState<SchoolType>("전체");
   const [schoolSearch, setSchoolSearch] = useState("");
@@ -249,7 +291,7 @@ export default function Home() {
     analysis: ScoreAnalysis;
   } | null>(null);
 
-  // ── Recommend state
+  // Recommend state
   const [recGradeYear, setRecGradeYear] = useState(3);
   const [recGrades, setRecGrades] = useState<GradeSemesterInput>(
     SEMESTER_LABELS.reduce(
@@ -270,45 +312,18 @@ export default function Home() {
     [selectedSchoolId]
   );
 
-  const filteredSchools = useMemo(() => {
-    return schools.filter((s) => {
-      const matchType = schoolFilter === "전체" || s.type === schoolFilter;
-      const matchSearch =
-        schoolSearch === "" ||
-        s.name.includes(schoolSearch) ||
-        s.location.includes(schoolSearch);
-      return matchType && matchSearch;
-    });
-  }, [schoolFilter, schoolSearch]);
-
-  // ── Prepare grades for calculation (apply optional subject logic)
-  function buildProcessedGrades(
-    raw: GradeSemesterInput,
-    optional: Record<string, string>,
-    maxYear: number
-  ): Partial<GradeSemesterInput> {
-    const sems = SEMESTER_LABELS.filter((s) => parseInt(s[0]) <= maxYear);
-    const result: Partial<GradeSemesterInput> = {};
-    for (const sem of sems) {
-      const base = { ...raw[sem] };
-      const opt = optional[sem];
-      if (!opt || opt === "none") {
-        base.history = undefined;
-        base.hanmun = undefined;
-      } else if (opt === "social") {
-        base.history = undefined;
-        base.hanmun = undefined;
-      } else if (opt === "history") {
-        base.social = 0;
-        base.hanmun = undefined;
-      } else if (opt === "hanmun") {
-        base.social = 0;
-        base.history = undefined;
-      }
-      result[sem] = base;
-    }
-    return result;
-  }
+  const filteredSchools = useMemo(
+    () =>
+      schools.filter((s) => {
+        const matchType = schoolFilter === "전체" || s.type === schoolFilter;
+        const matchSearch =
+          schoolSearch === "" ||
+          s.name.includes(schoolSearch) ||
+          s.location.includes(schoolSearch);
+        return matchType && matchSearch;
+      }),
+    [schoolFilter, schoolSearch]
+  );
 
   function handleCalculate() {
     if (!selectedSchool) return;
@@ -328,932 +343,371 @@ export default function Home() {
     setRecAnalysis(analyzeScores(pg, mockWeights));
   }
 
-  // ─── HOME ────────────────────────────────────────────────────────────────
+  // ── HOME ────────────────────────────────────────────────────────────────────
   if (mode === "home") {
     return (
-      <>
-        <style>{styles}</style>
-        <div className="page-home">
-          <div className="home-bg-orb home-orb1" />
-          <div className="home-bg-orb home-orb2" />
-          <div className="home-bg-orb home-orb3" />
-
-          <header className="home-header">
-            <div className="logo-badge">특목고</div>
-            <h1 className="home-title">합격률 계산기</h1>
-            <p className="home-subtitle">
-              과학고 · 외고 · 국제고 맞춤 분석 플랫폼
+      <main className="min-h-screen bg-white flex flex-col">
+        <div className="flex-1 flex flex-col items-center justify-center px-6 py-16">
+          <div className="text-center mb-12 max-w-xl">
+            <span className="inline-block bg-blue-800 text-white text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-5">
+              특목고 합격률 계산기
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-black text-blue-900 leading-tight mb-4">
+              나에게 맞는<br />특목고를 찾아보세요
+            </h1>
+            <p className="text-gray-500 text-base">
+              과학고 · 외고 · 국제고 합격 가능성을 내신 성적으로 분석합니다
             </p>
-          </header>
-
-          <div className="mode-cards">
-            <button className="mode-card" onClick={() => setMode("calculator")}>
-              <div className="mode-card-icon">🎯</div>
-              <h2 className="mode-card-title">합격률 계산기</h2>
-              <p className="mode-card-desc">
-                희망 학교를 선택하고 내신 성적을 입력해<br />
-                합격 가능성을 정밀 분석합니다
-              </p>
-              <span className="mode-card-cta">시작하기 →</span>
-            </button>
-            <button className="mode-card mode-card-alt" onClick={() => setMode("recommend")}>
-              <div className="mode-card-icon">🏫</div>
-              <h2 className="mode-card-title">맞춤 학교 추천</h2>
-              <p className="mode-card-desc">
-                성적과 지역을 입력하면 AI가<br />
-                최적의 특목고를 자동으로 추천합니다
-              </p>
-              <span className="mode-card-cta">추천받기 →</span>
-            </button>
           </div>
 
-          <footer className="site-footer">
-            <p>© 2026 염우진 · All rights reserved</p>
-            <div className="footer-links">
-              <a href="mailto:woojin052501@gmail.com" className="footer-link">
-                ✉️ woojin052501@gmail.com
-              </a>
-              <a
-                href="https://instagram.com/dev_wj25"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-link"
-              >
-                📸 @dev_wj25
-              </a>
-            </div>
-          </footer>
+          <div className="flex flex-col sm:flex-row gap-5 w-full max-w-2xl">
+            <button
+              type="button"
+              onClick={() => setMode("calculator")}
+              className="flex-1 bg-blue-800 hover:bg-blue-900 text-white rounded-2xl p-8 text-left transition-all shadow-lg hover:shadow-xl"
+            >
+              <p className="text-2xl font-black mb-2">합격률 계산기</p>
+              <p className="text-blue-200 text-sm leading-relaxed">
+                희망 학교를 선택하고 내신 성적을 입력해 합격 가능성을 분석합니다
+              </p>
+              <p className="mt-6 text-blue-300 text-sm font-semibold">시작하기 →</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMode("recommend")}
+              className="flex-1 bg-white hover:bg-blue-50 text-blue-900 border-2 border-blue-800 rounded-2xl p-8 text-left transition-all shadow-lg hover:shadow-xl"
+            >
+              <p className="text-2xl font-black mb-2">맞춤 학교 추천</p>
+              <p className="text-gray-500 text-sm leading-relaxed">
+                성적과 지역을 입력하면 최적의 특목고를 자동으로 추천해 드립니다
+              </p>
+              <p className="mt-6 text-blue-700 text-sm font-semibold">추천받기 →</p>
+            </button>
+          </div>
         </div>
-      </>
+        <Footer />
+      </main>
     );
   }
 
-  // ─── CALCULATOR ──────────────────────────────────────────────────────────
+  // ── CALCULATOR ──────────────────────────────────────────────────────────────
   if (mode === "calculator") {
     return (
-      <>
-        <style>{styles}</style>
-        <div className="page-wrap">
-          <nav className="topnav">
-            <button className="back-btn" onClick={() => { setMode("home"); setSelectedSchoolId(""); setCalcResult(null); }}>
-              ← 홈
-            </button>
-            <span className="nav-title">합격률 계산기</span>
-          </nav>
-
-          {!selectedSchool ? (
-            // ── 학교 선택 화면
-            <div className="school-list-wrap">
-              <h2 className="section-heading">지원 학교 선택</h2>
-              <div className="filter-row">
-                <div className="type-filters">
-                  {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map((t) => (
-                    <button
-                      key={t}
-                      className={`type-btn ${schoolFilter === t ? "type-btn-active" : ""}`}
-                      onClick={() => setSchoolFilter(t)}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-                <input
-                  className="search-input"
-                  placeholder="학교명 또는 지역 검색..."
-                  value={schoolSearch}
-                  onChange={(e) => setSchoolSearch(e.target.value)}
-                />
-              </div>
-              <div className="school-grid">
-                {filteredSchools.map((school) => (
-                  <button
-                    key={school.id}
-                    className="school-card"
-                    onClick={() => setSelectedSchoolId(school.id)}
-                  >
-                    <span className={`type-badge type-badge-${school.type === "과학고" ? "sci" : school.type === "외고" ? "for" : "int"}`}>
-                      {school.type}
-                    </span>
-                    <p className="school-name">{school.name}</p>
-                    <p className="school-loc">{school.location}</p>
-                    <p className="school-hist">{school.history}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            // ── 성적 입력 화면
-            <div className="calc-wrap">
-              <button className="back-btn2" onClick={() => { setSelectedSchoolId(""); setCalcResult(null); }}>
-                ← 학교 다시 선택
-              </button>
-
-              <div className="school-info-card">
-                <span className={`type-badge type-badge-${selectedSchool.type === "과학고" ? "sci" : selectedSchool.type === "외고" ? "for" : "int"}`}>
-                  {selectedSchool.type}
-                </span>
-                <h2 className="school-info-name">{selectedSchool.name}</h2>
-                <div className="school-info-meta">
-                  <span>📍 {selectedSchool.location}</span>
-                  <span>👥 {selectedSchool.studentCount}</span>
-                  <span>🏫 {selectedSchool.history}</span>
-                </div>
-                <p className="school-info-desc">{selectedSchool.description}</p>
-              </div>
-
-              <div className="grade-year-row">
-                <span className="grade-year-label">현재 학년</span>
-                {[1, 2, 3].map((y) => (
-                  <button
-                    key={y}
-                    className={`grade-year-btn ${gradeYear === y ? "grade-year-active" : ""}`}
-                    onClick={() => setGradeYear(y)}
-                  >
-                    {y}학년
-                  </button>
-                ))}
-              </div>
-
-              <GradeInput
-                gradeYear={gradeYear}
-                grades={grades}
-                setGrades={setGrades}
-                selectedOptional={selectedOptional}
-                setSelectedOptional={setSelectedOptional}
-              />
-
-              <button className="calc-btn" onClick={handleCalculate}>
-                합격률 분석하기
-              </button>
-
-              {calcResult && (
-                <>
-                  <div className="result-card">
-                    <h3 className="result-title">{selectedSchool.name} 합격 분석</h3>
-                    <div className="result-stats">
-                      <div className="result-stat">
-                        <p className="result-stat-label">환산 점수</p>
-                        <p className="result-stat-value">{calcResult.score}</p>
-                      </div>
-                      <div className="result-divider" />
-                      <div className="result-stat">
-                        <p className="result-stat-label">합격 확률</p>
-                        <p className="result-stat-value">{calcResult.probability}%</p>
-                      </div>
-                    </div>
-                    <div className="prob-bar-track">
-                      <div
-                        className="prob-bar-fill"
-                        style={{ width: `${calcResult.probability}%` }}
-                      />
-                      <span className="prob-bar-label">{calcResult.probability}%</span>
-                    </div>
-                    <p className="prob-hint">
-                      {calcResult.probability >= 70
-                        ? "✅ 안정권입니다. 현재 성적을 유지하세요!"
-                        : calcResult.probability >= 40
-                          ? "⚡ 적정권입니다. 조금 더 노력하면 합격 가능!"
-                          : "🔥 도전권입니다. 취약 과목 집중 보완이 필요합니다."}
-                    </p>
-                  </div>
-                  <AnalysisPanel analysis={calcResult.analysis} />
-                </>
-              )}
-            </div>
-          )}
-
-          <Footer />
-        </div>
-      </>
-    );
-  }
-
-  // ─── RECOMMEND ───────────────────────────────────────────────────────────
-  return (
-    <>
-      <style>{styles}</style>
-      <div className="page-wrap">
-        <nav className="topnav">
-          <button className="back-btn" onClick={() => setMode("home")}>
+      <main className="min-h-screen bg-gray-50 flex flex-col">
+        <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => { setMode("home"); setSelectedSchoolId(""); setCalcResult(null); }}
+            className="text-sm text-gray-500 hover:text-blue-800 font-semibold transition-colors"
+          >
             ← 홈
           </button>
-          <span className="nav-title">맞춤 학교 추천</span>
+          <span className="font-extrabold text-blue-900 text-base">합격률 계산기</span>
         </nav>
 
-        <div className="rec-wrap">
-          <div className="rec-filters">
-            <div className="rec-filter-row">
-              <span className="rec-filter-label">현재 학년</span>
-              <div className="rec-filter-btns">
-                {[1, 2, 3].map((y) => (
-                  <button
-                    key={y}
-                    className={`grade-year-btn ${recGradeYear === y ? "grade-year-active" : ""}`}
-                    onClick={() => setRecGradeYear(y)}
-                  >
-                    {y}학년
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="rec-filter-row">
-              <span className="rec-filter-label">희망 지역</span>
-              <div className="rec-filter-btns flex-wrap">
-                {REGIONS.map((r) => (
-                  <button
-                    key={r}
-                    className={`type-btn ${recRegion === r ? "type-btn-active" : ""}`}
-                    onClick={() => setRecRegion(r)}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="rec-filter-row">
-              <span className="rec-filter-label">학교 유형</span>
-              <div className="rec-filter-btns">
+        {!selectedSchool ? (
+          <div className="max-w-5xl mx-auto w-full px-6 py-8 flex-1">
+            <h2 className="text-2xl font-extrabold text-blue-900 mb-6">지원 학교 선택</h2>
+            <div className="flex flex-wrap gap-3 mb-6">
+              <div className="flex gap-2 flex-wrap">
                 {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map((t) => (
                   <button
                     key={t}
-                    className={`type-btn ${recType === t ? "type-btn-active" : ""}`}
-                    onClick={() => setRecType(t)}
+                    type="button"
+                    onClick={() => setSchoolFilter(t)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+                      schoolFilter === t
+                        ? "bg-blue-800 text-white border-blue-800"
+                        : "bg-white text-gray-600 border-gray-300 hover:border-blue-800 hover:text-blue-800"
+                    }`}
                   >
                     {t}
                   </button>
                 ))}
               </div>
+              <input
+                className="flex-1 min-w-48 border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white"
+                placeholder="학교명 또는 지역 검색..."
+                value={schoolSearch}
+                onChange={(e) => setSchoolSearch(e.target.value)}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {filteredSchools.map((school) => (
+                <button
+                  key={school.id}
+                  type="button"
+                  onClick={() => setSelectedSchoolId(school.id)}
+                  className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-left hover:shadow-md hover:border-blue-300 transition-all duration-200"
+                >
+                  <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${
+                    school.type === "과학고"
+                      ? "bg-green-100 text-green-700"
+                      : school.type === "외고"
+                        ? "bg-orange-100 text-orange-700"
+                        : "bg-purple-100 text-purple-700"
+                  }`}>
+                    {school.type}
+                  </span>
+                  <p className="font-extrabold text-base text-blue-900 mb-1">{school.name}</p>
+                  <p className="text-xs text-gray-400 mb-0.5">{school.location}</p>
+                  <p className="text-xs text-gray-400">{school.history}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-2xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
+            <button
+              type="button"
+              onClick={() => { setSelectedSchoolId(""); setCalcResult(null); }}
+              className="text-sm text-blue-700 font-semibold hover:underline"
+            >
+              ← 학교 다시 선택
+            </button>
+
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${
+                selectedSchool.type === "과학고"
+                  ? "bg-green-100 text-green-700"
+                  : selectedSchool.type === "외고"
+                    ? "bg-orange-100 text-orange-700"
+                    : "bg-purple-100 text-purple-700"
+              }`}>
+                {selectedSchool.type}
+              </span>
+              <h2 className="text-2xl font-black text-blue-900 mb-2">{selectedSchool.name}</h2>
+              <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
+                <span>{selectedSchool.location}</span>
+                <span>{selectedSchool.studentCount}</span>
+                <span>{selectedSchool.history}</span>
+              </div>
+              <p className="text-sm text-gray-600 leading-relaxed">{selectedSchool.description}</p>
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-sm font-bold text-gray-600">현재 학년</span>
+              {[1, 2, 3].map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => setGradeYear(y)}
+                  className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+                    gradeYear === y
+                      ? "bg-blue-800 text-white border-blue-800"
+                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
+                  }`}
+                >
+                  {y}학년
+                </button>
+              ))}
+            </div>
+
+            <GradeInput
+              gradeYear={gradeYear}
+              grades={grades}
+              setGrades={setGrades}
+              selectedOptional={selectedOptional}
+              setSelectedOptional={setSelectedOptional}
+            />
+
+            <button
+              type="button"
+              onClick={handleCalculate}
+              className="w-full py-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-extrabold text-base transition-colors shadow-md"
+            >
+              합격률 분석하기
+            </button>
+
+            {calcResult && (
+              <>
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                  <h3 className="font-extrabold text-lg text-blue-900 mb-5">
+                    {selectedSchool.name} 합격 분석
+                  </h3>
+                  <div className="flex justify-around mb-5">
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500 mb-1">환산 점수</p>
+                      <p className="text-4xl font-black text-blue-800">{calcResult.score}</p>
+                    </div>
+                    <div className="w-px bg-gray-200" />
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500 mb-1">합격 확률</p>
+                      <p className="text-4xl font-black text-blue-800">{calcResult.probability}%</p>
+                    </div>
+                  </div>
+                  <div className="w-full bg-gray-100 rounded-full h-3 mb-3">
+                    <div
+                      className="bg-blue-700 h-3 rounded-full transition-all duration-700"
+                      style={{ width: `${calcResult.probability}%` }}
+                    />
+                  </div>
+                  <p className="text-sm text-center text-gray-500">
+                    {calcResult.probability >= 70
+                      ? "안정권입니다. 현재 성적을 유지하세요."
+                      : calcResult.probability >= 40
+                        ? "적정권입니다. 조금 더 노력하면 합격 가능합니다."
+                        : "도전권입니다. 취약 과목 집중 보완이 필요합니다."}
+                  </p>
+                </div>
+                <AnalysisPanel analysis={calcResult.analysis} />
+              </>
+            )}
+          </div>
+        )}
+        <Footer />
+      </main>
+    );
+  }
+
+  // ── RECOMMEND ──────────────────────────────────────────────────────────────
+  return (
+    <main className="min-h-screen bg-gray-50 flex flex-col">
+      <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => setMode("home")}
+          className="text-sm text-gray-500 hover:text-blue-800 font-semibold transition-colors"
+        >
+          ← 홈
+        </button>
+        <span className="font-extrabold text-blue-900 text-base">맞춤 학교 추천</span>
+      </nav>
+
+      <div className="max-w-3xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-sm font-bold text-gray-600 w-16">현재 학년</span>
+            <div className="flex gap-2">
+              {[1, 2, 3].map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => setRecGradeYear(y)}
+                  className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+                    recGradeYear === y
+                      ? "bg-blue-800 text-white border-blue-800"
+                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
+                  }`}
+                >
+                  {y}학년
+                </button>
+              ))}
             </div>
           </div>
 
-          <GradeInput
-            gradeYear={recGradeYear}
-            grades={recGrades}
-            setGrades={setRecGrades}
-            selectedOptional={recOptional}
-            setSelectedOptional={setRecOptional}
-          />
+          <div className="flex items-start gap-3 flex-wrap">
+            <span className="text-sm font-bold text-gray-600 w-16 pt-1">지역</span>
+            <div className="flex flex-wrap gap-2">
+              {REGIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRecRegion(r)}
+                  className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                    recRegion === r
+                      ? "bg-blue-800 text-white border-blue-800"
+                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
 
-          <button className="calc-btn" onClick={handleRecommend}>
-            맞춤 학교 추천받기
-          </button>
-
-          {recResult && (
-            <>
-              <div className="rec-results">
-                <h3 className="rec-result-title">추천 결과 ({recResult.length}개교)</h3>
-                <div className="rec-grid">
-                  {recResult.map(({ school, score, tier }) => (
-                    <div key={school.id} className={`rec-card rec-card-${tier}`}>
-                      <div className="rec-card-top">
-                        <span className={`tier-badge tier-${tier}`}>{tier}</span>
-                        <span className={`type-badge type-badge-${school.type === "과학고" ? "sci" : school.type === "외고" ? "for" : "int"}`}>
-                          {school.type}
-                        </span>
-                      </div>
-                      <p className="rec-school-name">{school.name}</p>
-                      <p className="rec-school-loc">{school.location}</p>
-                      <div className="rec-score-row">
-                        <span className="rec-score-label">환산점수</span>
-                        <span className="rec-score-val">{score}점</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
-            </>
-          )}
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-sm font-bold text-gray-600 w-16">유형</span>
+            <div className="flex gap-2 flex-wrap">
+              {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setRecType(t)}
+                  className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+                    recType === t
+                      ? "bg-blue-800 text-white border-blue-800"
+                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <Footer />
-      </div>
-    </>
-  );
-}
+        <GradeInput
+          gradeYear={recGradeYear}
+          grades={recGrades}
+          setGrades={setRecGrades}
+          selectedOptional={recOptional}
+          setSelectedOptional={setRecOptional}
+        />
 
-function Footer() {
-  return (
-    <footer className="site-footer">
-      <p>© 2026 염우진 · All rights reserved</p>
-      <div className="footer-links">
-        <a href="mailto:woojin052501@gmail.com" className="footer-link">
-          ✉️ woojin052501@gmail.com
-        </a>
-        <a
-          href="https://instagram.com/dev_wj25"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="footer-link"
+        <button
+          type="button"
+          onClick={handleRecommend}
+          className="w-full py-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-extrabold text-base transition-colors shadow-md"
         >
-          📸 @dev_wj25
-        </a>
+          맞춤 학교 추천받기
+        </button>
+
+        {recResult && (
+          <div className="space-y-4">
+            <h3 className="text-xl font-extrabold text-blue-900">
+              추천 결과{" "}
+              <span className="text-gray-400 font-semibold text-base">({recResult.length}개교)</span>
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {recResult.map(({ school, score, tier }) => (
+                <div
+                  key={school.id}
+                  className={`bg-white rounded-2xl shadow-sm border p-5 ${
+                    tier === "안정"
+                      ? "border-green-200"
+                      : tier === "적정"
+                        ? "border-yellow-200"
+                        : "border-red-200"
+                  }`}
+                >
+                  <div className="flex gap-2 items-center mb-3">
+                    <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${
+                      tier === "안정"
+                        ? "bg-green-100 text-green-700"
+                        : tier === "적정"
+                          ? "bg-yellow-100 text-yellow-700"
+                          : "bg-red-100 text-red-600"
+                    }`}>
+                      {tier}
+                    </span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                      school.type === "과학고"
+                        ? "bg-green-50 text-green-600"
+                        : school.type === "외고"
+                          ? "bg-orange-50 text-orange-600"
+                          : "bg-purple-50 text-purple-600"
+                    }`}>
+                      {school.type}
+                    </span>
+                  </div>
+                  <p className="font-extrabold text-blue-900 text-sm mb-1">{school.name}</p>
+                  <p className="text-xs text-gray-400 mb-3">{school.location}</p>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-gray-400">환산점수</span>
+                    <span className="font-extrabold text-blue-800">{score}점</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
       </div>
-    </footer>
+
+      <Footer />
+    </main>
   );
 }
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg: #0a0e1a;
-    --surface: #111827;
-    --surface2: #1a2235;
-    --border: rgba(255,255,255,0.08);
-    --primary: #6366f1;
-    --primary-light: #818cf8;
-    --primary-glow: rgba(99,102,241,0.25);
-    --accent: #22d3ee;
-    --accent-glow: rgba(34,211,238,0.2);
-    --text: #f1f5f9;
-    --text-muted: #94a3b8;
-    --text-dim: #475569;
-    --sci: #4ade80;
-    --for: #fb923c;
-    --int: #a78bfa;
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --radius: 16px;
-    --radius-sm: 10px;
-    --shadow: 0 4px 24px rgba(0,0,0,0.4);
-    --shadow-lg: 0 8px 40px rgba(0,0,0,0.6);
-  }
-
-  body, html {
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  button, input, select { font-family: inherit; }
-
-  /* ── HOME ────────────────────────────────────────────────────────────────── */
-  .page-home {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem 1rem;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .home-bg-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.15;
-    pointer-events: none;
-  }
-  .home-orb1 { width: 500px; height: 500px; background: var(--primary); top: -100px; left: -100px; }
-  .home-orb2 { width: 400px; height: 400px; background: var(--accent); bottom: -80px; right: -80px; }
-  .home-orb3 { width: 300px; height: 300px; background: #a855f7; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-
-  .home-header {
-    text-align: center;
-    margin-bottom: 3.5rem;
-    position: relative;
-    z-index: 1;
-  }
-
-  .logo-badge {
-    display: inline-block;
-    background: linear-gradient(135deg, var(--primary), var(--accent));
-    color: white;
-    font-weight: 800;
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    padding: 0.35rem 1rem;
-    border-radius: 100px;
-    margin-bottom: 1.2rem;
-    box-shadow: 0 0 24px var(--primary-glow);
-  }
-
-  .home-title {
-    font-size: clamp(2.2rem, 6vw, 3.5rem);
-    font-weight: 900;
-    background: linear-gradient(135deg, #fff 0%, var(--primary-light) 50%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    line-height: 1.15;
-    margin-bottom: 0.75rem;
-  }
-
-  .home-subtitle {
-    color: var(--text-muted);
-    font-size: 1.1rem;
-    font-weight: 500;
-  }
-
-  .mode-cards {
-    display: flex;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 700px;
-  }
-
-  .mode-card {
-    flex: 1;
-    min-width: 260px;
-    max-width: 320px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 2.5rem 2rem;
-    text-align: left;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-  }
-
-  .mode-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, var(--primary-glow) 0%, transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .mode-card:hover::before { opacity: 1; }
-  .mode-card:hover {
-    transform: translateY(-6px);
-    border-color: var(--primary);
-    box-shadow: 0 12px 40px var(--primary-glow);
-  }
-
-  .mode-card-alt::before {
-    background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 60%);
-  }
-  .mode-card-alt:hover { border-color: var(--accent); box-shadow: 0 12px 40px var(--accent-glow); }
-
-  .mode-card-icon { font-size: 2.5rem; margin-bottom: 1rem; }
-  .mode-card-title { font-size: 1.35rem; font-weight: 800; color: var(--text); margin-bottom: 0.6rem; }
-  .mode-card-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
-  .mode-card-cta { color: var(--primary-light); font-weight: 700; font-size: 0.95rem; }
-  .mode-card-alt .mode-card-cta { color: var(--accent); }
-
-  /* ── PAGE WRAP ───────────────────────────────────────────────────────────── */
-  .page-wrap {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-
-  /* ── TOPNAV ──────────────────────────────────────────────────────────────── */
-  .topnav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    background: rgba(10,14,26,0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .back-btn {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 0.4rem 1rem;
-    border-radius: 100px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .back-btn:hover { border-color: var(--primary); color: var(--primary-light); }
-  .nav-title { font-weight: 700; font-size: 1rem; color: var(--text); }
-
-  /* ── SCHOOL LIST ─────────────────────────────────────────────────────────── */
-  .school-list-wrap {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
-    flex: 1;
-    width: 100%;
-  }
-
-  .section-heading {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 1.5rem;
-  }
-
-  .filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    align-items: center;
-  }
-
-  .type-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-
-  .type-btn {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 0.4rem 1rem;
-    border-radius: 100px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .type-btn:hover { border-color: var(--primary); color: var(--primary-light); }
-  .type-btn-active {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: white;
-  }
-
-  .search-input {
-    flex: 1;
-    min-width: 200px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 0.55rem 1rem;
-    color: var(--text);
-    font-size: 0.9rem;
-    transition: border-color 0.2s;
-    outline: none;
-  }
-  .search-input:focus { border-color: var(--primary); }
-  .search-input::placeholder { color: var(--text-dim); }
-
-  .school-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1rem;
-  }
-
-  .school-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    text-align: left;
-    cursor: pointer;
-    transition: all 0.25s;
-    box-shadow: var(--shadow);
-  }
-  .school-card:hover {
-    border-color: var(--primary);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 30px var(--primary-glow);
-  }
-
-  .type-badge {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 0.2rem 0.65rem;
-    border-radius: 100px;
-    margin-bottom: 0.6rem;
-  }
-  .type-badge-sci { background: rgba(74,222,128,0.15); color: var(--sci); }
-  .type-badge-for { background: rgba(251,146,60,0.15); color: var(--for); }
-  .type-badge-int { background: rgba(167,139,250,0.15); color: var(--int); }
-
-  .school-name { font-weight: 800; font-size: 1rem; color: var(--text); margin-bottom: 0.3rem; }
-  .school-loc { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.2rem; }
-  .school-hist { font-size: 0.75rem; color: var(--text-dim); }
-
-  /* ── CALCULATOR WRAP ─────────────────────────────────────────────────────── */
-  .calc-wrap {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
-    flex: 1;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .back-btn2 {
-    background: none;
-    border: none;
-    color: var(--primary-light);
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-    padding: 0;
-  }
-  .back-btn2:hover { text-decoration: underline; }
-
-  .school-info-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.75rem;
-    box-shadow: var(--shadow);
-  }
-  .school-info-name { font-size: 1.6rem; font-weight: 900; color: var(--text); margin: 0.5rem 0; }
-  .school-info-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin-bottom: 0.75rem;
-  }
-  .school-info-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
-
-  /* ── GRADE YEAR ──────────────────────────────────────────────────────────── */
-  .grade-year-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-  .grade-year-label { font-weight: 700; color: var(--text-muted); font-size: 0.9rem; }
-  .grade-year-btn {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 0.45rem 1.1rem;
-    border-radius: 100px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .grade-year-btn:hover { border-color: var(--primary); color: var(--primary-light); }
-  .grade-year-active { background: var(--primary); border-color: var(--primary); color: white; }
-
-  /* ── GRADE CARD ──────────────────────────────────────────────────────────── */
-  .grade-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    box-shadow: var(--shadow);
-  }
-  .grade-card-header { margin-bottom: 1rem; }
-  .sem-badge {
-    display: inline-block;
-    background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
-    color: white;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0.3rem 0.9rem;
-    border-radius: 100px;
-  }
-
-  .input-wrap { display: flex; flex-direction: column; gap: 0.35rem; }
-  .input-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
-
-  .score-input {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 0.55rem 0.75rem;
-    color: var(--text);
-    font-size: 0.95rem;
-    text-align: center;
-    width: 100%;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .score-input:focus { border-color: var(--primary); }
-  .score-input::placeholder { color: var(--text-dim); }
-  .score-input::-webkit-inner-spin-button,
-  .score-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-
-  .score-select {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 0.55rem 0.75rem;
-    color: var(--text);
-    font-size: 0.9rem;
-    outline: none;
-    cursor: pointer;
-    transition: border-color 0.2s;
-  }
-  .score-select:focus { border-color: var(--primary); }
-
-  /* ── CALC BUTTON ─────────────────────────────────────────────────────────── */
-  .calc-btn {
-    width: 100%;
-    padding: 1.1rem;
-    background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
-    color: white;
-    font-size: 1.05rem;
-    font-weight: 800;
-    border: none;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: all 0.25s;
-    box-shadow: 0 4px 20px var(--primary-glow);
-    letter-spacing: 0.02em;
-  }
-  .calc-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(99,102,241,0.5);
-  }
-
-  /* ── RESULT CARD ─────────────────────────────────────────────────────────── */
-  .result-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 2rem;
-    box-shadow: var(--shadow-lg);
-  }
-  .result-title { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-bottom: 1.5rem; }
-  .result-stats { display: flex; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; }
-  .result-stat { text-align: center; }
-  .result-stat-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.3rem; }
-  .result-stat-value { font-size: 2.5rem; font-weight: 900; color: var(--primary-light); }
-  .result-divider { width: 1px; height: 60px; background: var(--border); }
-
-  .prob-bar-track {
-    position: relative;
-    height: 12px;
-    background: var(--surface2);
-    border-radius: 100px;
-    overflow: hidden;
-    margin-bottom: 0.75rem;
-  }
-  .prob-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
-    border-radius: 100px;
-    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
-  }
-  .prob-bar-label { display: none; }
-  .prob-hint { font-size: 0.88rem; color: var(--text-muted); text-align: center; }
-
-  /* ── ANALYSIS PANEL ──────────────────────────────────────────────────────── */
-  .analysis-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.75rem;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .analysis-title { font-size: 1.1rem; font-weight: 800; color: var(--text); }
-
-  .trend-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    background: var(--surface2);
-    border-radius: var(--radius-sm);
-    padding: 0.85rem 1rem;
-  }
-  .trend-icon { font-size: 1.5rem; }
-  .trend-label { font-weight: 700; font-size: 0.95rem; color: var(--text); }
-  .trend-detail { font-size: 0.82rem; color: var(--text-muted); margin-left: auto; }
-
-  .sw-row { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .sw-box { flex: 1; min-width: 140px; background: var(--surface2); border-radius: var(--radius-sm); padding: 1rem; }
-  .sw-title { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.6rem; }
-  .sw-chip {
-    display: inline-block;
-    font-size: 0.82rem;
-    font-weight: 700;
-    padding: 0.3rem 0.8rem;
-    border-radius: 100px;
-    margin: 0.2rem 0.2rem 0 0;
-  }
-  .strength-chip { background: rgba(34,197,94,0.15); color: var(--success); }
-  .weakness-chip { background: rgba(239,68,68,0.15); color: var(--danger); }
-
-  .bar-chart { display: flex; flex-direction: column; gap: 0.65rem; }
-  .bar-row { display: flex; align-items: center; gap: 0.75rem; }
-  .bar-label { width: 36px; font-size: 0.78rem; color: var(--text-muted); text-align: right; flex-shrink: 0; }
-  .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%); border-radius: 100px; }
-  .bar-value { width: 36px; font-size: 0.82rem; font-weight: 700; color: var(--primary-light); flex-shrink: 0; }
-
-  .sem-scores {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    background: var(--surface2);
-    border-radius: var(--radius-sm);
-    padding: 0.85rem 1rem;
-  }
-  .sem-score-item { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; flex: 1; min-width: 50px; }
-  .sem-score-label { font-size: 0.68rem; color: var(--text-dim); }
-  .sem-score-val { font-size: 1rem; font-weight: 800; color: var(--accent); }
-
-  /* ── RECOMMEND ───────────────────────────────────────────────────────────── */
-  .rec-wrap {
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
-    flex: 1;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .rec-filters {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .rec-filter-row { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-  .rec-filter-label { font-weight: 700; color: var(--text-muted); font-size: 0.88rem; white-space: nowrap; padding-top: 0.4rem; min-width: 70px; }
-  .rec-filter-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-  .rec-results { display: flex; flex-direction: column; gap: 1rem; }
-  .rec-result-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
-
-  .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-  .rec-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-    transition: all 0.25s;
-    box-shadow: var(--shadow);
-  }
-  .rec-card:hover { transform: translateY(-3px); }
-  .rec-card-안정 { border-color: rgba(34,197,94,0.25); }
-  .rec-card-적정 { border-color: rgba(245,158,11,0.25); }
-  .rec-card-도전 { border-color: rgba(239,68,68,0.25); }
-
-  .rec-card-top { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-  .tier-badge {
-    font-size: 0.72rem;
-    font-weight: 800;
-    padding: 0.2rem 0.65rem;
-    border-radius: 100px;
-  }
-  .tier-안정 { background: rgba(34,197,94,0.15); color: var(--success); }
-  .tier-적정 { background: rgba(245,158,11,0.15); color: var(--warning); }
-  .tier-도전 { background: rgba(239,68,68,0.15); color: var(--danger); }
-
-  .rec-school-name { font-weight: 800; font-size: 0.97rem; color: var(--text); margin-bottom: 0.3rem; }
-  .rec-school-loc { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; }
-  .rec-score-row { display: flex; justify-content: space-between; align-items: center; }
-  .rec-score-label { font-size: 0.78rem; color: var(--text-dim); }
-  .rec-score-val { font-weight: 800; font-size: 1rem; color: var(--accent); }
-
-  /* ── FOOTER ──────────────────────────────────────────────────────────────── */
-  .site-footer {
-    margin-top: auto;
-    padding: 2rem 1.5rem;
-    border-top: 1px solid var(--border);
-    text-align: center;
-    color: var(--text-dim);
-    font-size: 0.82rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
-  .footer-link {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 0.85rem;
-    transition: color 0.2s;
-  }
-  .footer-link:hover { color: var(--primary-light); }
-
-  /* ── RESPONSIVE ──────────────────────────────────────────────────────────── */
-  @media (max-width: 600px) {
-    .mode-cards { flex-direction: column; }
-    .mode-card { max-width: 100%; }
-    .result-stats { gap: 1rem; }
-    .result-stat-value { font-size: 2rem; }
-    .school-grid { grid-template-columns: 1fr; }
-    .rec-grid { grid-template-columns: 1fr; }
-  }
-
-  .flex-wrap { flex-wrap: wrap; }
-`;
