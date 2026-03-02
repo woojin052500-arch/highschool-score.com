@@ -11,17 +11,26 @@ import {
   ScoreAnalysis,
 } from "../lib/calculateScore";
 
+// ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode = "home" | "calculator" | "recommend";
 type SchoolType = "전체" | "과학고" | "외고" | "국제고";
 
+// ─── Constants ────────────────────────────────────────────────────────────────
 const createEmptySemester = (): SubjectScore => ({
-  korean: 0, english: 0, math: 0, science: 0, social: 0,
+  korean: 0,
+  english: 0,
+  math: 0,
+  science: 0,
+  social: 0,
 });
 
 const SEMESTER_LABELS: (keyof GradeSemesterInput)[] = [
-  "1학년 1학기", "1학년 2학기",
-  "2학년 1학기", "2학년 2학기",
-  "3학년 1학기", "3학년 2학기",
+  "1학년 1학기",
+  "1학년 2학기",
+  "2학년 1학기",
+  "2학년 2학기",
+  "3학년 1학기",
+  "3학년 2학기",
 ];
 
 const CORE_SUBJECTS = [
@@ -38,26 +47,11 @@ const OPTIONAL_SUBJECTS = [
   { id: "hanmun", name: "한문" },
 ];
 
-const REGIONS = ["전체", "서울", "경기", "인천", "부산", "대전", "대구", "광주", "전북"];
+const REGIONS = [
+  "전체","서울","경기","인천","부산","대전","대구","광주","전북",
+];
 
-function recommendSchools(
-  grades: Partial<GradeSemesterInput>,
-  region: string
-): { school: School; score: number; tier: "안정" | "적정" | "도전" }[] {
-  return schools
-    .map((school) => {
-      const score = calculateScore(school, grades);
-      const prob = calculateAcceptanceProbability(school, score);
-      const regionBonus = region !== "전체" && school.region === region ? 3 : 0;
-      const adjProb = Math.min(prob + regionBonus, 99);
-      const tier: "안정" | "적정" | "도전" =
-        adjProb >= 70 ? "안정" : adjProb >= 40 ? "적정" : "도전";
-      return { school, score, tier };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 9);
-}
-
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 function buildProcessedGrades(
   raw: GradeSemesterInput,
   optional: Record<string, string>,
@@ -86,7 +80,72 @@ function buildProcessedGrades(
   return result;
 }
 
-// ── GradeInput ────────────────────────────────────────────────────────────────
+function recommendSchools(
+  grades: Partial<GradeSemesterInput>,
+  region: string
+): { school: School; score: number; tier: "안정" | "적정" | "도전" }[] {
+  return schools
+    .map((school) => {
+      const score = calculateScore(school, grades);
+      const prob = calculateAcceptanceProbability(school, score);
+      const regionBonus =
+        region !== "전체" && school.region === region ? 3 : 0;
+      const adjProb = Math.min(prob + regionBonus, 99);
+      const tier: "안정" | "적정" | "도전" =
+        adjProb >= 70 ? "안정" : adjProb >= 40 ? "적정" : "도전";
+      return { school, score, tier };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 9);
+}
+
+function typeBadgeClass(type: string) {
+  if (type === "과학고") return "bg-green-100 text-green-700";
+  if (type === "외고") return "bg-orange-100 text-orange-700";
+  return "bg-purple-100 text-purple-700";
+}
+
+function tierBadgeClass(tier: string) {
+  if (tier === "안정") return "bg-green-100 text-green-700";
+  if (tier === "적정") return "bg-yellow-100 text-yellow-700";
+  return "bg-red-100 text-red-600";
+}
+
+function tierBorderClass(tier: string) {
+  if (tier === "안정") return "border-green-200";
+  if (tier === "적정") return "border-yellow-200";
+  return "border-red-200";
+}
+
+// ─── FilterButton ─────────────────────────────────────────────────────────────
+function FilterBtn({
+  active,
+  onClick,
+  children,
+  small,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  small?: boolean;
+}) {
+  const size = small ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${size} rounded-full font-bold border transition-colors ${
+        active
+          ? "bg-blue-800 text-white border-blue-800"
+          : "bg-white text-gray-600 border-gray-300 hover:border-blue-700 hover:text-blue-700"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+// ─── GradeInput ───────────────────────────────────────────────────────────────
 function GradeInput({
   gradeYear,
   grades,
@@ -101,17 +160,24 @@ function GradeInput({
   setSelectedOptional: (o: Record<string, string>) => void;
 }) {
   const sems = SEMESTER_LABELS.filter((s) => parseInt(s[0]) <= gradeYear);
+
   return (
     <div className="space-y-4">
       {sems.map((sem) => (
-        <div key={sem} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div
+          key={sem}
+          className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5"
+        >
           <span className="inline-block bg-blue-800 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
             {sem}
           </span>
+
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             {CORE_SUBJECTS.map((subj) => (
               <div key={subj.id} className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-500">{subj.name}</label>
+                <label className="text-xs font-semibold text-gray-500">
+                  {subj.name}
+                </label>
                 <input
                   type="number"
                   min={0}
@@ -121,36 +187,58 @@ function GradeInput({
                   onChange={(e) =>
                     setGrades({
                       ...grades,
-                      [sem]: { ...grades[sem], [subj.id]: Number(e.target.value) },
+                      [sem]: {
+                        ...grades[sem],
+                        [subj.id]: Number(e.target.value),
+                      },
                     })
                   }
                 />
               </div>
             ))}
           </div>
+
           <div className="flex flex-wrap gap-3 items-end">
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gray-500">선택과목</label>
+              <label className="text-xs font-semibold text-gray-500">
+                선택과목
+              </label>
               <select
                 className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:border-blue-500"
                 value={selectedOptional[sem] ?? "none"}
                 onChange={(e) => {
-                  setSelectedOptional({ ...selectedOptional, [sem]: e.target.value });
+                  setSelectedOptional({
+                    ...selectedOptional,
+                    [sem]: e.target.value,
+                  });
                   setGrades({
                     ...grades,
-                    [sem]: { ...grades[sem], social: 0, history: undefined, hanmun: undefined },
+                    [sem]: {
+                      ...grades[sem],
+                      social: 0,
+                      history: undefined,
+                      hanmun: undefined,
+                    },
                   });
                 }}
               >
                 {OPTIONAL_SUBJECTS.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
                 ))}
               </select>
             </div>
+
             {selectedOptional[sem] && selectedOptional[sem] !== "none" && (
               <div className="flex flex-col gap-1 flex-1">
                 <label className="text-xs font-semibold text-gray-500">
-                  {OPTIONAL_SUBJECTS.find((s) => s.id === selectedOptional[sem])?.name} 점수
+                  {
+                    OPTIONAL_SUBJECTS.find(
+                      (s) => s.id === selectedOptional[sem]
+                    )?.name
+                  }{" "}
+                  점수
                 </label>
                 <input
                   type="number"
@@ -177,11 +265,14 @@ function GradeInput({
   );
 }
 
-// ── AnalysisPanel ─────────────────────────────────────────────────────────────
+// ─── AnalysisPanel ────────────────────────────────────────────────────────────
 function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
-  const trendColor =
-    analysis.trend === "상승" ? "text-green-600" :
-    analysis.trend === "하락" ? "text-red-500" : "text-yellow-500";
+  const trendColorClass =
+    analysis.trend === "상승"
+      ? "text-green-600"
+      : analysis.trend === "하락"
+      ? "text-red-500"
+      : "text-yellow-500";
   const trendArrow =
     analysis.trend === "상승" ? "▲" : analysis.trend === "하락" ? "▼" : "▶";
 
@@ -189,20 +280,34 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
       <h3 className="text-lg font-extrabold text-blue-900">성적 분석</h3>
 
+      {/* 추이 */}
       <div className="bg-blue-50 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
-        <span className={`font-extrabold text-lg ${trendColor}`}>{trendArrow}</span>
-        <span className="font-bold text-gray-700 text-sm">
-          성적 추이: <span className={`font-extrabold ${trendColor}`}>{analysis.trend}</span>
+        <span className={`font-extrabold text-lg ${trendColorClass}`}>
+          {trendArrow}
         </span>
-        <span className="text-sm text-gray-500 ml-auto">{analysis.trendDetail}</span>
+        <span className="font-bold text-gray-700 text-sm">
+          성적 추이:{" "}
+          <span className={`font-extrabold ${trendColorClass}`}>
+            {analysis.trend}
+          </span>
+        </span>
+        <span className="text-sm text-gray-500 ml-auto">
+          {analysis.trendDetail}
+        </span>
       </div>
 
+      {/* 강점 / 약점 */}
       <div className="flex gap-3 flex-wrap">
         <div className="flex-1 min-w-32 bg-green-50 border border-green-100 rounded-xl p-4">
           <p className="text-xs font-bold text-green-700 mb-2">강점 과목</p>
           <div className="flex flex-wrap gap-1">
             {analysis.strengths.map((s) => (
-              <span key={s} className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full">{s}</span>
+              <span
+                key={s}
+                className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full"
+              >
+                {s}
+              </span>
             ))}
           </div>
         </div>
@@ -210,35 +315,53 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
           <p className="text-xs font-bold text-red-600 mb-2">취약 과목</p>
           <div className="flex flex-wrap gap-1">
             {analysis.weaknesses.map((s) => (
-              <span key={s} className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full">{s}</span>
+              <span
+                key={s}
+                className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full"
+              >
+                {s}
+              </span>
             ))}
           </div>
         </div>
       </div>
 
+      {/* 바 차트 */}
       <div className="space-y-2">
         {Object.entries(analysis.subjectAverages)
           .filter(([, v]) => v > 0)
           .map(([name, val]) => (
             <div key={name} className="flex items-center gap-3">
-              <span className="w-8 text-xs text-right text-gray-500 shrink-0">{name}</span>
-              <div className="flex-1 bg-gray-100 rounded-full h-2">
+              <span className="w-8 text-xs text-right text-gray-500 shrink-0">
+                {name}
+              </span>
+              <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
                 <div
                   className="bg-blue-700 h-2 rounded-full transition-all duration-500"
                   style={{ width: `${val}%` }}
                 />
               </div>
-              <span className="w-8 text-xs font-bold text-blue-800 shrink-0">{val}</span>
+              <span className="w-8 text-xs font-bold text-blue-800 shrink-0">
+                {val}
+              </span>
             </div>
           ))}
       </div>
 
+      {/* 학기별 점수 */}
       {analysis.semesterScores.length > 1 && (
         <div className="flex flex-wrap gap-2 bg-gray-50 rounded-xl p-3">
           {analysis.semesterScores.map((s, i) => (
-            <div key={i} className="flex flex-col items-center flex-1 min-w-12">
-              <span className="text-xs text-gray-400">{SEMESTER_LABELS[i]?.slice(3)}</span>
-              <span className="text-base font-extrabold text-blue-800">{s}</span>
+            <div
+              key={i}
+              className="flex flex-col items-center flex-1 min-w-12"
+            >
+              <span className="text-xs text-gray-400">
+                {SEMESTER_LABELS[i]?.slice(3)}
+              </span>
+              <span className="text-base font-extrabold text-blue-800">
+                {s}
+              </span>
             </div>
           ))}
         </div>
@@ -247,13 +370,40 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
   );
 }
 
-// ── Footer ────────────────────────────────────────────────────────────────────
+// ─── NavBar ───────────────────────────────────────────────────────────────────
+function NavBar({
+  title,
+  onBack,
+  backLabel = "홈으로",
+}: {
+  title: string;
+  onBack: () => void;
+  backLabel?: string;
+}) {
+  return (
+    <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
+      <button
+        type="button"
+        onClick={onBack}
+        className="text-sm text-gray-500 hover:text-blue-800 font-semibold transition-colors"
+      >
+        &larr; {backLabel}
+      </button>
+      <span className="font-extrabold text-blue-900 text-base">{title}</span>
+    </nav>
+  );
+}
+
+// ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   return (
     <footer className="mt-12 py-6 border-t border-gray-200 text-center text-sm text-gray-400 space-y-2">
       <p>© 2026 염우진 · All rights reserved</p>
       <div className="flex justify-center gap-6 flex-wrap">
-        <a href="mailto:woojin052501@gmail.com" className="hover:text-blue-700 transition-colors">
+        <a
+          href="mailto:woojin052501@gmail.com"
+          className="hover:text-blue-700 transition-colors"
+        >
           woojin052501@gmail.com
         </a>
         <a
@@ -269,11 +419,11 @@ function Footer() {
   );
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// ─── Main ─────────────────────────────────────────────────────────────────────
 export default function Home() {
   const [mode, setMode] = useState<AppMode>("home");
 
-  // Calculator state
+  // Calculator
   const [selectedSchoolId, setSelectedSchoolId] = useState("");
   const [schoolFilter, setSchoolFilter] = useState<SchoolType>("전체");
   const [schoolSearch, setSchoolSearch] = useState("");
@@ -284,14 +434,16 @@ export default function Home() {
       {} as GradeSemesterInput
     )
   );
-  const [selectedOptional, setSelectedOptional] = useState<Record<string, string>>({});
+  const [selectedOptional, setSelectedOptional] = useState<
+    Record<string, string>
+  >({});
   const [calcResult, setCalcResult] = useState<{
     score: number;
     probability: number;
     analysis: ScoreAnalysis;
   } | null>(null);
 
-  // Recommend state
+  // Recommend
   const [recGradeYear, setRecGradeYear] = useState(3);
   const [recGrades, setRecGrades] = useState<GradeSemesterInput>(
     SEMESTER_LABELS.reduce(
@@ -337,9 +489,16 @@ export default function Home() {
   function handleRecommend() {
     const pg = buildProcessedGrades(recGrades, recOptional, recGradeYear);
     const all = recommendSchools(pg, recRegion);
-    const filtered = recType === "전체" ? all : all.filter((r) => r.school.type === recType);
+    const filtered =
+      recType === "전체" ? all : all.filter((r) => r.school.type === recType);
     setRecResult(filtered);
-    const mockWeights = { korean: 1.5, math: 1.5, english: 1.5, science: 1.5, social: 1 };
+    const mockWeights = {
+      korean: 1.5,
+      math: 1.5,
+      english: 1.5,
+      science: 1.5,
+      social: 1,
+    };
     setRecAnalysis(analyzeScores(pg, mockWeights));
   }
 
@@ -349,11 +508,13 @@ export default function Home() {
       <main className="min-h-screen bg-white flex flex-col">
         <div className="flex-1 flex flex-col items-center justify-center px-6 py-16">
           <div className="text-center mb-12 max-w-xl">
-            <span className="inline-block bg-blue-800 text-white text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-5">
+            <span className="inline-block bg-blue-800 text-white text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-6">
               특목고 합격률 계산기
             </span>
             <h1 className="text-4xl sm:text-5xl font-black text-blue-900 leading-tight mb-4">
-              나에게 맞는<br />특목고를 찾아보세요
+              나에게 맞는
+              <br />
+              특목고를 찾아보세요
             </h1>
             <p className="text-gray-500 text-base">
               과학고 · 외고 · 국제고 합격 가능성을 내신 성적으로 분석합니다
@@ -364,25 +525,31 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setMode("calculator")}
-              className="flex-1 bg-blue-800 hover:bg-blue-900 text-white rounded-2xl p-8 text-left transition-all shadow-lg hover:shadow-xl"
+              className="flex-1 bg-blue-800 hover:bg-blue-900 text-white rounded-2xl p-8 text-left transition-colors shadow-lg"
             >
               <p className="text-2xl font-black mb-2">합격률 계산기</p>
               <p className="text-blue-200 text-sm leading-relaxed">
-                희망 학교를 선택하고 내신 성적을 입력해 합격 가능성을 분석합니다
+                희망 학교를 선택하고 내신 성적을 입력해 합격 가능성을
+                분석합니다
               </p>
-              <p className="mt-6 text-blue-300 text-sm font-semibold">시작하기 →</p>
+              <p className="mt-6 text-blue-300 text-sm font-semibold">
+                시작하기 &rarr;
+              </p>
             </button>
 
             <button
               type="button"
               onClick={() => setMode("recommend")}
-              className="flex-1 bg-white hover:bg-blue-50 text-blue-900 border-2 border-blue-800 rounded-2xl p-8 text-left transition-all shadow-lg hover:shadow-xl"
+              className="flex-1 bg-white hover:bg-blue-50 text-blue-900 border-2 border-blue-800 rounded-2xl p-8 text-left transition-colors shadow-lg"
             >
               <p className="text-2xl font-black mb-2">맞춤 학교 추천</p>
               <p className="text-gray-500 text-sm leading-relaxed">
-                성적과 지역을 입력하면 최적의 특목고를 자동으로 추천해 드립니다
+                성적과 지역을 입력하면 최적의 특목고를 자동으로 추천해
+                드립니다
               </p>
-              <p className="mt-6 text-blue-700 text-sm font-semibold">추천받기 →</p>
+              <p className="mt-6 text-blue-700 text-sm font-semibold">
+                추천받기 &rarr;
+              </p>
             </button>
           </div>
         </div>
@@ -395,36 +562,35 @@ export default function Home() {
   if (mode === "calculator") {
     return (
       <main className="min-h-screen bg-gray-50 flex flex-col">
-        <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => { setMode("home"); setSelectedSchoolId(""); setCalcResult(null); }}
-            className="text-sm text-gray-500 hover:text-blue-800 font-semibold transition-colors"
-          >
-            ← 홈
-          </button>
-          <span className="font-extrabold text-blue-900 text-base">합격률 계산기</span>
-        </nav>
+        <NavBar
+          title="합격률 계산기"
+          onBack={() => {
+            setMode("home");
+            setSelectedSchoolId("");
+            setCalcResult(null);
+          }}
+        />
 
         {!selectedSchool ? (
+          /* 학교 선택 */
           <div className="max-w-5xl mx-auto w-full px-6 py-8 flex-1">
-            <h2 className="text-2xl font-extrabold text-blue-900 mb-6">지원 학교 선택</h2>
+            <h2 className="text-2xl font-extrabold text-blue-900 mb-6">
+              지원 학교 선택
+            </h2>
+
             <div className="flex flex-wrap gap-3 mb-6">
               <div className="flex gap-2 flex-wrap">
-                {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setSchoolFilter(t)}
-                    className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
-                      schoolFilter === t
-                        ? "bg-blue-800 text-white border-blue-800"
-                        : "bg-white text-gray-600 border-gray-300 hover:border-blue-800 hover:text-blue-800"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+                {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map(
+                  (t) => (
+                    <FilterBtn
+                      key={t}
+                      active={schoolFilter === t}
+                      onClick={() => setSchoolFilter(t)}
+                    >
+                      {t}
+                    </FilterBtn>
+                  )
+                )}
               </div>
               <input
                 className="flex-1 min-w-48 border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white"
@@ -433,6 +599,7 @@ export default function Home() {
                 onChange={(e) => setSchoolSearch(e.target.value)}
               />
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {filteredSchools.map((school) => (
                 <button
@@ -441,69 +608,71 @@ export default function Home() {
                   onClick={() => setSelectedSchoolId(school.id)}
                   className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-left hover:shadow-md hover:border-blue-300 transition-all duration-200"
                 >
-                  <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${
-                    school.type === "과학고"
-                      ? "bg-green-100 text-green-700"
-                      : school.type === "외고"
-                        ? "bg-orange-100 text-orange-700"
-                        : "bg-purple-100 text-purple-700"
-                  }`}>
+                  <span
+                    className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(school.type)}`}
+                  >
                     {school.type}
                   </span>
-                  <p className="font-extrabold text-base text-blue-900 mb-1">{school.name}</p>
-                  <p className="text-xs text-gray-400 mb-0.5">{school.location}</p>
+                  <p className="font-extrabold text-base text-blue-900 mb-1">
+                    {school.name}
+                  </p>
+                  <p className="text-xs text-gray-400 mb-0.5">
+                    {school.location}
+                  </p>
                   <p className="text-xs text-gray-400">{school.history}</p>
                 </button>
               ))}
             </div>
           </div>
         ) : (
+          /* 성적 입력 */
           <div className="max-w-2xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
             <button
               type="button"
-              onClick={() => { setSelectedSchoolId(""); setCalcResult(null); }}
+              onClick={() => {
+                setSelectedSchoolId("");
+                setCalcResult(null);
+              }}
               className="text-sm text-blue-700 font-semibold hover:underline"
             >
-              ← 학교 다시 선택
+              &larr; 학교 다시 선택
             </button>
 
+            {/* 학교 정보 */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${
-                selectedSchool.type === "과학고"
-                  ? "bg-green-100 text-green-700"
-                  : selectedSchool.type === "외고"
-                    ? "bg-orange-100 text-orange-700"
-                    : "bg-purple-100 text-purple-700"
-              }`}>
+              <span
+                className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(selectedSchool.type)}`}
+              >
                 {selectedSchool.type}
               </span>
-              <h2 className="text-2xl font-black text-blue-900 mb-2">{selectedSchool.name}</h2>
+              <h2 className="text-2xl font-black text-blue-900 mb-2">
+                {selectedSchool.name}
+              </h2>
               <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
                 <span>{selectedSchool.location}</span>
                 <span>{selectedSchool.studentCount}</span>
                 <span>{selectedSchool.history}</span>
               </div>
-              <p className="text-sm text-gray-600 leading-relaxed">{selectedSchool.description}</p>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {selectedSchool.description}
+              </p>
             </div>
 
+            {/* 학년 선택 */}
             <div className="flex items-center gap-3 flex-wrap">
               <span className="text-sm font-bold text-gray-600">현재 학년</span>
               {[1, 2, 3].map((y) => (
-                <button
+                <FilterBtn
                   key={y}
-                  type="button"
+                  active={gradeYear === y}
                   onClick={() => setGradeYear(y)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
-                    gradeYear === y
-                      ? "bg-blue-800 text-white border-blue-800"
-                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
-                  }`}
                 >
                   {y}학년
-                </button>
+                </FilterBtn>
               ))}
             </div>
 
+            {/* 성적 입력 */}
             <GradeInput
               gradeYear={gradeYear}
               grades={grades}
@@ -520,6 +689,7 @@ export default function Home() {
               합격률 분석하기
             </button>
 
+            {/* 결과 */}
             {calcResult && (
               <>
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -529,15 +699,19 @@ export default function Home() {
                   <div className="flex justify-around mb-5">
                     <div className="text-center">
                       <p className="text-xs text-gray-500 mb-1">환산 점수</p>
-                      <p className="text-4xl font-black text-blue-800">{calcResult.score}</p>
+                      <p className="text-4xl font-black text-blue-800">
+                        {calcResult.score}
+                      </p>
                     </div>
                     <div className="w-px bg-gray-200" />
                     <div className="text-center">
                       <p className="text-xs text-gray-500 mb-1">합격 확률</p>
-                      <p className="text-4xl font-black text-blue-800">{calcResult.probability}%</p>
+                      <p className="text-4xl font-black text-blue-800">
+                        {calcResult.probability}%
+                      </p>
                     </div>
                   </div>
-                  <div className="w-full bg-gray-100 rounded-full h-3 mb-3">
+                  <div className="w-full bg-gray-100 rounded-full h-3 mb-3 overflow-hidden">
                     <div
                       className="bg-blue-700 h-3 rounded-full transition-all duration-700"
                       style={{ width: `${calcResult.probability}%` }}
@@ -547,8 +721,8 @@ export default function Home() {
                     {calcResult.probability >= 70
                       ? "안정권입니다. 현재 성적을 유지하세요."
                       : calcResult.probability >= 40
-                        ? "적정권입니다. 조금 더 노력하면 합격 가능합니다."
-                        : "도전권입니다. 취약 과목 집중 보완이 필요합니다."}
+                      ? "적정권입니다. 조금 더 노력하면 합격 가능합니다."
+                      : "도전권입니다. 취약 과목 집중 보완이 필요합니다."}
                   </p>
                 </div>
                 <AnalysisPanel analysis={calcResult.analysis} />
@@ -556,6 +730,7 @@ export default function Home() {
             )}
           </div>
         )}
+
         <Footer />
       </main>
     );
@@ -564,35 +739,25 @@ export default function Home() {
   // ── RECOMMEND ──────────────────────────────────────────────────────────────
   return (
     <main className="min-h-screen bg-gray-50 flex flex-col">
-      <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => setMode("home")}
-          className="text-sm text-gray-500 hover:text-blue-800 font-semibold transition-colors"
-        >
-          ← 홈
-        </button>
-        <span className="font-extrabold text-blue-900 text-base">맞춤 학교 추천</span>
-      </nav>
+      <NavBar
+        title="맞춤 학교 추천"
+        onBack={() => setMode("home")}
+      />
 
       <div className="max-w-3xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
+        {/* 필터 */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-bold text-gray-600 w-16">현재 학년</span>
             <div className="flex gap-2">
               {[1, 2, 3].map((y) => (
-                <button
+                <FilterBtn
                   key={y}
-                  type="button"
+                  active={recGradeYear === y}
                   onClick={() => setRecGradeYear(y)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
-                    recGradeYear === y
-                      ? "bg-blue-800 text-white border-blue-800"
-                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
-                  }`}
                 >
                   {y}학년
-                </button>
+                </FilterBtn>
               ))}
             </div>
           </div>
@@ -601,18 +766,14 @@ export default function Home() {
             <span className="text-sm font-bold text-gray-600 w-16 pt-1">지역</span>
             <div className="flex flex-wrap gap-2">
               {REGIONS.map((r) => (
-                <button
+                <FilterBtn
                   key={r}
-                  type="button"
+                  active={recRegion === r}
                   onClick={() => setRecRegion(r)}
-                  className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
-                    recRegion === r
-                      ? "bg-blue-800 text-white border-blue-800"
-                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
-                  }`}
+                  small
                 >
                   {r}
-                </button>
+                </FilterBtn>
               ))}
             </div>
           </div>
@@ -620,24 +781,22 @@ export default function Home() {
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-bold text-gray-600 w-16">유형</span>
             <div className="flex gap-2 flex-wrap">
-              {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setRecType(t)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors ${
-                    recType === t
-                      ? "bg-blue-800 text-white border-blue-800"
-                      : "bg-white text-gray-600 border-gray-300 hover:border-blue-800"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
+              {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map(
+                (t) => (
+                  <FilterBtn
+                    key={t}
+                    active={recType === t}
+                    onClick={() => setRecType(t)}
+                  >
+                    {t}
+                  </FilterBtn>
+                )
+              )}
             </div>
           </div>
         </div>
 
+        {/* 성적 입력 */}
         <GradeInput
           gradeYear={recGradeYear}
           grades={recGrades}
@@ -654,49 +813,42 @@ export default function Home() {
           맞춤 학교 추천받기
         </button>
 
+        {/* 추천 결과 */}
         {recResult && (
           <div className="space-y-4">
             <h3 className="text-xl font-extrabold text-blue-900">
               추천 결과{" "}
-              <span className="text-gray-400 font-semibold text-base">({recResult.length}개교)</span>
+              <span className="text-gray-400 font-semibold text-base">
+                ({recResult.length}개교)
+              </span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {recResult.map(({ school, score, tier }) => (
                 <div
                   key={school.id}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 ${
-                    tier === "안정"
-                      ? "border-green-200"
-                      : tier === "적정"
-                        ? "border-yellow-200"
-                        : "border-red-200"
-                  }`}
+                  className={`bg-white rounded-2xl shadow-sm border p-5 ${tierBorderClass(tier)}`}
                 >
                   <div className="flex gap-2 items-center mb-3">
-                    <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${
-                      tier === "안정"
-                        ? "bg-green-100 text-green-700"
-                        : tier === "적정"
-                          ? "bg-yellow-100 text-yellow-700"
-                          : "bg-red-100 text-red-600"
-                    }`}>
+                    <span
+                      className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${tierBadgeClass(tier)}`}
+                    >
                       {tier}
                     </span>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                      school.type === "과학고"
-                        ? "bg-green-50 text-green-600"
-                        : school.type === "외고"
-                          ? "bg-orange-50 text-orange-600"
-                          : "bg-purple-50 text-purple-600"
-                    }`}>
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full ${typeBadgeClass(school.type)}`}
+                    >
                       {school.type}
                     </span>
                   </div>
-                  <p className="font-extrabold text-blue-900 text-sm mb-1">{school.name}</p>
+                  <p className="font-extrabold text-blue-900 text-sm mb-1">
+                    {school.name}
+                  </p>
                   <p className="text-xs text-gray-400 mb-3">{school.location}</p>
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-400">환산점수</span>
-                    <span className="font-extrabold text-blue-800">{score}점</span>
+                    <span className="font-extrabold text-blue-800">
+                      {score}점
+                    </span>
                   </div>
                 </div>
               ))}
