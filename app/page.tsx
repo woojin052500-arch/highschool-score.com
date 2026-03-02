@@ -13,7 +13,14 @@ import {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode = "home" | "calculator" | "recommend";
-type SchoolType = "전체" | "과학고" | "외고" | "국제고";
+type SchoolType =
+  | "전체"
+  | "영재학교"
+  | "과학고"
+  | "외고"
+  | "국제고"
+  | "자사고(전국)"
+  | "특성화고";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const createEmptySemester = (): SubjectScore => ({
@@ -49,6 +56,7 @@ const OPTIONAL_SUBJECTS = [
 
 const REGIONS = [
   "전체","서울","경기","인천","부산","대전","대구","광주","전북",
+  "세종","강원","충남","경북","전남","울산",
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -100,9 +108,13 @@ function recommendSchools(
 }
 
 function typeBadgeClass(type: string) {
+  if (type === "영재학교") return "bg-blue-100 text-blue-700";
   if (type === "과학고") return "bg-green-100 text-green-700";
   if (type === "외고") return "bg-orange-100 text-orange-700";
-  return "bg-purple-100 text-purple-700";
+  if (type === "국제고") return "bg-purple-100 text-purple-700";
+  if (type === "자사고(전국)") return "bg-red-100 text-red-700";
+  if (type === "특성화고") return "bg-yellow-100 text-yellow-700";
+  return "bg-gray-100 text-gray-600";
 }
 
 function tierBadgeClass(tier: string) {
@@ -517,7 +529,7 @@ export default function Home() {
               특목고를 찾아보세요
             </h1>
             <p className="text-gray-500 text-base">
-              과학고 · 외고 · 국제고 합격 가능성을 내신 성적으로 분석합니다
+              영재학교 · 과학고 · 외고 · 국제고 · 자사고 · 특성화고 합격 가능성을 내신 성적으로 분석합니다
             </p>
           </div>
 
@@ -580,12 +592,13 @@ export default function Home() {
 
             <div className="flex flex-wrap gap-3 mb-6">
               <div className="flex gap-2 flex-wrap">
-                {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map(
+                {(["전체", "영재학교", "과학고", "외고", "국제고", "자사고(전국)", "특성화고"] as SchoolType[]).map(
                   (t) => (
                     <FilterBtn
                       key={t}
                       active={schoolFilter === t}
                       onClick={() => setSchoolFilter(t)}
+                      small
                     >
                       {t}
                     </FilterBtn>
@@ -781,12 +794,13 @@ export default function Home() {
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-bold text-gray-600 w-16">유형</span>
             <div className="flex gap-2 flex-wrap">
-              {(["전체", "과학고", "외고", "국제고"] as SchoolType[]).map(
+              {(["전체", "영재학교", "과학고", "외고", "국제고", "자사고(전국)", "특성화고"] as SchoolType[]).map(
                 (t) => (
                   <FilterBtn
                     key={t}
                     active={recType === t}
                     onClick={() => setRecType(t)}
+                    small
                   >
                     {t}
                   </FilterBtn>
