@@ -62,7 +62,7 @@ const REGIONS = [
 // ─── Ad Component ─────────────────────────────────────────────────────────────
 function KakaoAd() {
   return (
-    <div className="flex justify-center my-8">
+    <div className="flex justify-center my-6">
       <ins
         className="kakao_ad_area"
         style={{ display: "none" }}
@@ -553,6 +553,9 @@ export default function Home() {
             </p>
           </div>
 
+          {/* 메인 버튼 직전 광고 배치 (주목도 최상) */}
+          <KakaoAd />
+
           <div className="flex flex-col sm:flex-row gap-5 w-full max-w-2xl">
             <button
               type="button"
@@ -584,7 +587,6 @@ export default function Home() {
               </p>
             </button>
           </div>
-          <KakaoAd />
         </div>
         <Footer />
       </main>
@@ -605,7 +607,7 @@ export default function Home() {
         />
 
         {!selectedSchool ? (
-          /* 학교 선택 */
+          /* 학교 선택 화면 */
           <div className="max-w-5xl mx-auto w-full px-6 py-8 flex-1">
             <h2 className="text-2xl font-extrabold text-blue-900 mb-6">
               지원 학교 선택
@@ -634,6 +636,7 @@ export default function Home() {
               />
             </div>
 
+            {/* 학교 리스트 등장 직전 광고 (클릭 유도) */}
             <KakaoAd />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -661,7 +664,7 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          /* 성적 입력 */
+          /* 성적 입력 화면 */
           <div className="max-w-2xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
             <button
               type="button"
@@ -725,9 +728,10 @@ export default function Home() {
               합격률 분석하기
             </button>
 
-            {/* 결과 */}
+            {/* 결과 분석 직전 광고 배치 (긴장감 최고조인 시점) */}
             {calcResult && (
               <>
+                <KakaoAd />
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                   <h3 className="font-extrabold text-lg text-blue-900 mb-5">
                     {selectedSchool.name} 합격 분석
@@ -764,7 +768,8 @@ export default function Home() {
                 <AnalysisPanel analysis={calcResult.analysis} />
               </>
             )}
-            <KakaoAd />
+            {/* 결과가 없을 때만 하단에 보조 광고 노출 */}
+            {!calcResult && <KakaoAd />}
           </div>
         )}
 
@@ -782,7 +787,7 @@ export default function Home() {
       />
 
       <div className="max-w-3xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
-        {/* 필터 */}
+        {/* 필터 설정 */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-bold text-gray-600 w-16">현재 학년</span>
@@ -851,7 +856,7 @@ export default function Home() {
           맞춤 학교 추천받기
         </button>
 
-        {/* 추천 결과 */}
+        {/* 추천 결과 영역 */}
         {recResult && (
           <div className="space-y-4">
             <h3 className="text-xl font-extrabold text-blue-900">
@@ -860,6 +865,10 @@ export default function Home() {
                 ({recResult.length}개교)
               </span>
             </h3>
+            
+            {/* 결과 리스트 바로 위에 광고 배치 */}
+            <KakaoAd />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {recResult.map(({ school, score, tier }) => (
                 <div
@@ -895,7 +904,8 @@ export default function Home() {
         )}
 
         {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
-        <KakaoAd />
+        {/* 결과가 아직 없을 때 하단 광고 */}
+        {!recResult && <KakaoAd />}
       </div>
 
       <Footer />
