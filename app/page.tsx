@@ -59,6 +59,26 @@ const REGIONS = [
   "세종","강원","충남","경북","전남","울산",
 ];
 
+// ─── Ad Component ─────────────────────────────────────────────────────────────
+function KakaoAd() {
+  return (
+    <div className="flex justify-center my-8">
+      <ins
+        className="kakao_ad_area"
+        style={{ display: "none" }}
+        data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
+        data-ad-width="300"
+        data-ad-height="250"
+      ></ins>
+      <script
+        type="text/javascript"
+        src="//t1.daumcdn.net/kas/static/ba.min.js"
+        async
+      ></script>
+    </div>
+  );
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function buildProcessedGrades(
   raw: GradeSemesterInput,
@@ -564,6 +584,7 @@ export default function Home() {
               </p>
             </button>
           </div>
+          <KakaoAd />
         </div>
         <Footer />
       </main>
@@ -612,6 +633,8 @@ export default function Home() {
                 onChange={(e) => setSchoolSearch(e.target.value)}
               />
             </div>
+
+            <KakaoAd />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {filteredSchools.map((school) => (
@@ -741,6 +764,7 @@ export default function Home() {
                 <AnalysisPanel analysis={calcResult.analysis} />
               </>
             )}
+            <KakaoAd />
           </div>
         )}
 
@@ -871,6 +895,7 @@ export default function Home() {
         )}
 
         {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
+        <KakaoAd />
       </div>
 
       <Footer />
