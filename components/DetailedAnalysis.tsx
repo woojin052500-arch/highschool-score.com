@@ -6,7 +6,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
 
-// shadcn/ui 대신 사용할 직접 정의한 컴포넌트
+// UI 컴포넌트 직접 정의 (외부 라이브러리 의존성 제거)
 const Card = ({ children, className = "" }: any) => (
   <div className={`border rounded-xl shadow-sm bg-white overflow-hidden ${className}`}>{children}</div>
 );
@@ -19,68 +19,105 @@ const Badge = ({ children, className = "" }: any) => (
   </span>
 );
 
+// page.tsx의 에러를 해결하기 위한 확장된 Props 정의
 interface AnalysisProps {
   score: number;
-  rank: number;
-  totalUsers: number;
-  tieBreakerScore: number;
-  cutlineLastYear: number;
+  probability: number;
+  school: any;
+  analysis: any;
+  onBack: () => void;
+  // 선택적 인자들 (기본값 설정 예정)
+  rank?: number;
+  totalUsers?: number;
+  tieBreakerScore?: number;
+  cutlineLastYear?: number;
 }
 
-const DetailedAnalysis = ({ score, rank, totalUsers, tieBreakerScore, cutlineLastYear }: AnalysisProps) => {
+const DetailedAnalysis = ({ 
+  score, 
+  probability, 
+  school, 
+  analysis, 
+  onBack,
+  rank = 0,
+  totalUsers = 0,
+  tieBreakerScore = 0,
+  cutlineLastYear = 0
+}: AnalysisProps) => {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  if (!isMounted) return <div className="p-10 text-center">분석 리포트를 불러오는 중...</div>;
+  if (!isMounted) return <div className="p-10 text-center">분석 리포트를 생성하는 중...</div>;
 
-  const stability = score > cutlineLastYear + 3 ? "안정" : score >= cutlineLastYear ? "적정" : "위험";
+  // 합격 확률에 따른 상태 메시지
+  const getStability = () => {
+    if (probability >= 80) return { text: "안정", color: "bg-green-100 text-green-700" };
+    if (probability >= 50) return { text: "적정", color: "bg-blue-100 text-blue-700" };
+    return { text: "위험", color: "bg-red-100 text-red-700" };
+  };
+
+  const status = getStability();
 
   return (
     <div className="max-w-4xl mx-auto p-4 space-y-6">
+      <button 
+        onClick={onBack}
+        className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1 mb-2"
+      >
+        ← 이전으로 돌아가기
+      </button>
+
       {/* 종합 결과 카드 */}
       <Card className="border-t-4 border-t-blue-600">
         <CardHeader>
-          <CardTitle>프리미엄 정밀 분석 결과</CardTitle>
+          <CardTitle>{school?.name || "지원 고등학교"} 정밀 분석 결과</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <p className="text-sm text-slate-500 font-medium">현재 내 예상 석차</p>
+            <p className="text-sm text-slate-500 font-medium">최종 산출 점수</p>
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-black text-blue-600">{rank}</span>
-              <span className="text-slate-500">/ {totalUsers}위</span>
+              <span className="text-3xl font-black text-blue-600">{score.toFixed(2)}</span>
+              <span className="text-slate-500">점</span>
             </div>
           </div>
           <div className="space-y-2">
-            <p className="text-sm text-slate-500 font-medium">합격 예측</p>
-            <Badge className={stability === "안정" ? "bg-green-100 text-green-700" : ""}>
-              {stability}
-            </Badge>
+            <p className="text-sm text-slate-500 font-medium">합격 예측 확률</p>
+            <div className="flex items-center gap-3">
+              <span className="text-2xl font-bold">{probability}%</span>
+              <Badge className={status.color}>{status.text}</Badge>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* 점수 상세 분석 */}
+      {/* 세부 분석 데이터 */}
       <Card>
-        <CardContent className="space-y-4 pt-6">
+        <CardHeader>
+          <CardTitle>항목별 상세 점수</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
           <div className="flex justify-between items-center border-b pb-3">
-            <span className="font-semibold text-slate-700">동점자 처리 점수</span>
-            <span className="font-bold text-orange-600">{tieBreakerScore}점</span>
+            <span className="text-slate-600">교과 성적</span>
+            <span className="font-bold">{analysis?.academicScore || 0}점</span>
           </div>
           <div className="flex justify-between items-center border-b pb-3">
-            <span className="font-semibold text-slate-700">작년 커트라인 대비</span>
-            <span className={`font-bold ${score >= cutlineLastYear ? 'text-green-600' : 'text-red-600'}`}>
-              {score - cutlineLastYear > 0 ? `+${(score - cutlineLastYear).toFixed(2)}` : (score - cutlineLastYear).toFixed(2)}점
-            </span>
+            <span className="text-slate-600">출결/봉사 점수</span>
+            <span className="font-bold">{analysis?.attendanceScore || 0}점</span>
+          </div>
+          <div className="flex justify-between items-center border-b pb-3 text-orange-600">
+            <span className="font-semibold">동점자 우선순위 점수</span>
+            <span className="font-bold">{analysis?.tieBreakerScore || 0}점</span>
           </div>
         </CardContent>
       </Card>
-      
-      <p className="text-center text-xs text-slate-400">
-        본 분석 결과는 참고용이며 실시간 모집 현황에 따라 변동될 수 있습니다.
-      </p>
+
+      <div className="bg-slate-100 p-4 rounded-lg text-xs text-slate-500 leading-relaxed">
+        <p>• 본 데이터는 입력하신 성적을 바탕으로 산출된 예측치입니다.</p>
+        <p>• 실제 입시 결과는 학교별 모집 요강 및 실시간 지원 현황에 따라 달라질 수 있습니다.</p>
+      </div>
     </div>
   );
 };
