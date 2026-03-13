@@ -4,6 +4,7 @@ export type SubjectWeights = {
   english: number;
   science: number;
   social: number;
+  arts?: number; // 예술 교과 (예고용)
 };
 
 export type GradeWeights = {
@@ -17,7 +18,8 @@ export type SchoolType =
   | "외고"
   | "국제고"
   | "자사고(전국)"
-  | "특성화고";
+  | "특성화고"
+  | "예술고";
 
 export type School = {
   id: string;
@@ -534,7 +536,33 @@ export const schools: School[] = [
     subjectWeights: { korean: 1.5, math: 2, english: 1.5, science: 1.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
-
+  // ══════════════════════════════════════════════════════════════════
+  // 예술고 (사장님 요청 추가분)
+  // ══════════════════════════════════════════════════════════════════
+  {
+    id: "seoul-arts",
+    name: "서울예술고등학교",
+    type: "예술고",
+    location: "서울특별시 종로구",
+    region: "서울",
+    studentCount: "약 1,100명",
+    history: "1953년 개교",
+    description: "대한민국 최고 권위의 예고. 실기만큼이나 국어/영어 내신 비중이 높습니다.",
+    subjectWeights: { korean: 1.5, math: 0.4, english: 1.5, science: 0.2, social: 1.2, arts: 2.0 },
+    gradeWeights: { semesterWeights: [0.1, 0.1, 0.2, 0.2, 0.2, 0.2] },
+  },
+  {
+    id: "sunhwa-arts",
+    name: "선화예술고등학교",
+    type: "예술고",
+    location: "서울특별시 광진구",
+    region: "서울",
+    studentCount: "약 1,080명",
+    history: "1976년 개교",
+    description: "명문 예고의 양대 산맥. 탄탄한 예술 교육으로 유명합니다.",
+    subjectWeights: { korean: 1.5, math: 0.4, english: 1.5, science: 0.2, social: 1.2, arts: 2.0 },
+    gradeWeights: { semesterWeights: [0.1, 0.1, 0.2, 0.2, 0.2, 0.2] },
+  },
   // ══════════════════════════════════════════════════════════════════
   // 특성화고 (IT·디지털 분야)
   // ══════════════════════════════════════════════════════════════════
