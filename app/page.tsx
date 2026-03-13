@@ -768,7 +768,7 @@ export default function Home() {
                     onClick={() => setMode("detail")}
                     className="w-full py-3 bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-xl font-black text-sm shadow-lg hover:scale-[1.02] transition-transform mb-4"
                   >
-                    프리미엄 정밀 분석 리포트 열람하기 (FREE)
+                    프리미엄 정밀 분석 리포트 열람하기 (Free)
                   </button>
 
                   <p className="text-sm text-center text-gray-500">
