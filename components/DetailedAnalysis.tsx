@@ -85,4 +85,4 @@ const DetailedAnalysis = ({ score, rank, totalUsers, tieBreakerScore, cutlineLas
   );
 };
 
-export default DetailedAnalysis;git add components/DetailedAnalysis.tsx
+export default DetailedAnalysis;
