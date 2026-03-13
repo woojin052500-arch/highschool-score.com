@@ -10,7 +10,7 @@ import {
   SubjectScore,
   ScoreAnalysis,
 } from "../lib/calculateScore";
-import DetailedAnalysis from "../components/DetailedAnalysis"; // 컴포넌트 위치 확인
+import DetailedAnalysis from "../components/DetailedAnalysis";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode = "home" | "calculator" | "recommend" | "detail";
@@ -56,8 +56,8 @@ const OPTIONAL_SUBJECTS = [
 ];
 
 const REGIONS = [
-  "전체","서울","경기","인천","부산","대전","대구","광주","전북",
-  "세종","강원","충남","경북","전남","울산",
+  "전체", "서울", "경기", "인천", "부산", "대전", "대구", "광주", "전북",
+  "세종", "강원", "충남", "경북", "전남", "울산",
 ];
 
 // ─── Ad Component ─────────────────────────────────────────────────────────────
@@ -763,8 +763,7 @@ export default function Home() {
                       style={{ width: `${calcResult.probability}%` }}
                     />
                   </div>
-                  
-                  {/* ── 상세 리포트 이동 버튼 ── */}
+                   
                   <button
                     onClick={() => setMode("detail")}
                     className="w-full py-3 bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-xl font-black text-sm shadow-lg hover:scale-[1.02] transition-transform mb-4"
