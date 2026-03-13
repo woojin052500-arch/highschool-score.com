@@ -10,9 +10,10 @@ import {
   SubjectScore,
   ScoreAnalysis,
 } from "../lib/calculateScore";
+import DetailedAnalysis from "../components/DetailedAnalysis"; // 컴포넌트 위치 확인
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type AppMode = "home" | "calculator" | "recommend";
+type AppMode = "home" | "calculator" | "recommend" | "detail";
 type SchoolType =
   | "전체"
   | "영재학교"
@@ -534,6 +535,19 @@ export default function Home() {
     setRecAnalysis(analyzeScores(pg, mockWeights));
   }
 
+  // ── DETAIL ──────────────────────────────────────────────────────────────────
+  if (mode === "detail" && calcResult && selectedSchool) {
+    return (
+      <DetailedAnalysis
+        analysis={calcResult.analysis}
+        school={selectedSchool}
+        score={calcResult.score}
+        probability={calcResult.probability}
+        onBack={() => setMode("calculator")}
+      />
+    );
+  }
+
   // ── HOME ────────────────────────────────────────────────────────────────────
   if (mode === "home") {
     return (
@@ -553,7 +567,6 @@ export default function Home() {
             </p>
           </div>
 
-          {/* 메인 버튼 직전 광고 배치 (주목도 최상) */}
           <KakaoAd />
 
           <div className="flex flex-col sm:flex-row gap-5 w-full max-w-2xl">
@@ -607,7 +620,6 @@ export default function Home() {
         />
 
         {!selectedSchool ? (
-          /* 학교 선택 화면 */
           <div className="max-w-5xl mx-auto w-full px-6 py-8 flex-1">
             <h2 className="text-2xl font-extrabold text-blue-900 mb-6">
               지원 학교 선택
@@ -636,7 +648,6 @@ export default function Home() {
               />
             </div>
 
-            {/* 학교 리스트 등장 직전 광고 (클릭 유도) */}
             <KakaoAd />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -664,7 +675,6 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          /* 성적 입력 화면 */
           <div className="max-w-2xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
             <button
               type="button"
@@ -677,7 +687,6 @@ export default function Home() {
               &larr; 학교 다시 선택
             </button>
 
-            {/* 학교 정보 */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
               <span
                 className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(selectedSchool.type)}`}
@@ -697,7 +706,6 @@ export default function Home() {
               </p>
             </div>
 
-            {/* 학년 선택 */}
             <div className="flex items-center gap-3 flex-wrap">
               <span className="text-sm font-bold text-gray-600">현재 학년</span>
               {[1, 2, 3].map((y) => (
@@ -711,7 +719,6 @@ export default function Home() {
               ))}
             </div>
 
-            {/* 성적 입력 */}
             <GradeInput
               gradeYear={gradeYear}
               grades={grades}
@@ -728,7 +735,6 @@ export default function Home() {
               합격률 분석하기
             </button>
 
-            {/* 결과 분석 직전 광고 배치 (긴장감 최고조인 시점) */}
             {calcResult && (
               <>
                 <KakaoAd />
@@ -751,12 +757,21 @@ export default function Home() {
                       </p>
                     </div>
                   </div>
-                  <div className="w-full bg-gray-100 rounded-full h-3 mb-3 overflow-hidden">
+                  <div className="w-full bg-gray-100 rounded-full h-3 mb-6 overflow-hidden">
                     <div
                       className="bg-blue-700 h-3 rounded-full transition-all duration-700"
                       style={{ width: `${calcResult.probability}%` }}
                     />
                   </div>
+                  
+                  {/* ── 상세 리포트 이동 버튼 ── */}
+                  <button
+                    onClick={() => setMode("detail")}
+                    className="w-full py-3 bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-xl font-black text-sm shadow-lg hover:scale-[1.02] transition-transform mb-4"
+                  >
+                    프리미엄 정밀 분석 리포트 열람하기 (FREE)
+                  </button>
+
                   <p className="text-sm text-center text-gray-500">
                     {calcResult.probability >= 70
                       ? "안정권입니다. 현재 성적을 유지하세요."
@@ -768,7 +783,6 @@ export default function Home() {
                 <AnalysisPanel analysis={calcResult.analysis} />
               </>
             )}
-            {/* 결과가 없을 때만 하단에 보조 광고 노출 */}
             {!calcResult && <KakaoAd />}
           </div>
         )}
@@ -787,7 +801,6 @@ export default function Home() {
       />
 
       <div className="max-w-3xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
-        {/* 필터 설정 */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-bold text-gray-600 w-16">현재 학년</span>
@@ -839,7 +852,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 성적 입력 */}
         <GradeInput
           gradeYear={recGradeYear}
           grades={recGrades}
@@ -856,7 +868,6 @@ export default function Home() {
           맞춤 학교 추천받기
         </button>
 
-        {/* 추천 결과 영역 */}
         {recResult && (
           <div className="space-y-4">
             <h3 className="text-xl font-extrabold text-blue-900">
@@ -866,7 +877,6 @@ export default function Home() {
               </span>
             </h3>
 
-            {/* 결과 리스트 바로 위에 광고 배치 */}
             <KakaoAd />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -904,7 +914,6 @@ export default function Home() {
         )}
 
         {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
-        {/* 결과가 아직 없을 때 하단 광고 */}
         {!recResult && <KakaoAd />}
       </div>
 
