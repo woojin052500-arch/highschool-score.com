@@ -60,8 +60,51 @@ const REGIONS = [
   "세종", "강원", "충남", "경북", "전남", "울산",
 ];
 
-// ─── Ad Components ────────────────────────────────────────────────────────────
+// ─── Donate Button ────────────────────────────────────────────────────────────
+function MonsterDonateButton() {
+  const [copied, setCopied] = useState(false);
 
+  function handleCopy() {
+    navigator.clipboard.writeText("토스뱅크 1908-1226-7777 예금주 : 염우진").then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-3 my-4">
+      <p className="text-sm text-gray-500 text-center max-w-xs leading-relaxed">
+        🔋 <strong>개발자 부스팅 시켜주기</strong>
+        <br />
+        학원 끝나고 밤새 코딩하려면 몬스터 한 캔이 시급합니다...😭
+        <br />
+        71만 뷰 트래픽을 견디는 중학생 개발자에게 에너지 한 캔 선물해 주세요! 감사합니다. 💚
+      </p>
+      <button
+        type="button"
+        onClick={handleCopy}
+        style={{
+          backgroundColor: copied ? "#39FF14" : "#000000",
+          color: copied ? "#000000" : "#39FF14",
+          border: "2px solid #39FF14",
+          padding: "12px 24px",
+          borderRadius: "30px",
+          fontWeight: "bold",
+          fontSize: "15px",
+          cursor: "pointer",
+          transition: "all 0.3s ease",
+          boxShadow: copied
+            ? "0 0 20px rgba(57, 255, 20, 0.8)"
+            : "0 0 10px rgba(57, 255, 20, 0.5)",
+        }}
+      >
+        {copied ? "✅ 계좌 복사 완료!" : "🥤 몬스터 한 캔 선물하기 (계좌 복사)"}
+      </button>
+    </div>
+  );
+}
+
+// ─── Ad Components ────────────────────────────────────────────────────────────
 function KakaoAdBanner({
   unit,
   width,
@@ -77,11 +120,7 @@ function KakaoAdBanner({
 
   useEffect(() => {
     if (!ref.current) return;
-
-    // 이전 내용 초기화
     ref.current.innerHTML = "";
-
-    // ins 태그 동적 생성
     const ins = document.createElement("ins");
     ins.className = "kakao_ad_area";
     ins.style.display = "none";
@@ -89,8 +128,6 @@ function KakaoAdBanner({
     ins.setAttribute("data-ad-width", String(width));
     ins.setAttribute("data-ad-height", String(height));
     ref.current.appendChild(ins);
-
-    // 스크립트 동적 재실행 (캐시에서 즉시 실행됨)
     const script = document.createElement("script");
     script.src = "//t1.daumcdn.net/kas/static/ba.min.js";
     script.async = true;
@@ -100,7 +137,6 @@ function KakaoAdBanner({
   return <div ref={ref} className={containerClass} />;
 }
 
-/** 320×100 대형 모바일 배너 */
 function KakaoAdLarge() {
   return (
     <KakaoAdBanner
@@ -112,7 +148,6 @@ function KakaoAdLarge() {
   );
 }
 
-/** 320×50 표준 모바일 배너 */
 function KakaoAdSmall() {
   return (
     <KakaoAdBanner
@@ -124,7 +159,6 @@ function KakaoAdSmall() {
   );
 }
 
-/** 하단 고정 sticky 배너 */
 function StickyBannerAd() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-white border-t border-gray-200 py-1">
@@ -610,7 +644,7 @@ export default function Home() {
       <>
         <main className="min-h-screen bg-white flex flex-col">
           <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 pb-20">
-            <div className="text-center mb-12 max-w-xl">
+            <div className="text-center mb-8 max-w-xl">
               <span className="inline-block bg-blue-800 text-white text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-6">
                 특목고 합격률 계산기
               </span>
@@ -619,11 +653,11 @@ export default function Home() {
                 <br />
                 특목고를 찾아보세요
               </h1>
-              <p className="text-gray-500 text-base">
+              <p className="text-gray-500 text-base mb-6">
                 영재학교 · 과학고 · 외고 · 국제고 · 자사고 · 특성화고 합격
-                가능성을 내신 성적으로 분석합니다. | 개발자에게 후원하기 :
-                토스뱅크 1908-1226-7777 예금주 : 염우진
+                가능성을 내신 성적으로 분석합니다.
               </p>
+              <MonsterDonateButton />
             </div>
 
             <KakaoAdSmall />
