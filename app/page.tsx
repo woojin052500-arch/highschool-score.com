@@ -60,22 +60,54 @@ const REGIONS = [
   "세종", "강원", "충남", "경북", "전남", "울산",
 ];
 
-// ─── Ad Component ─────────────────────────────────────────────────────────────
-function KakaoAd() {
+// ─── Ad Components ────────────────────────────────────────────────────────────
+
+/** 320×100 대형 모바일 배너 — 결과 직후·리스트 상단 등 CTR 높은 자리에 사용 */
+function KakaoAdLarge() {
   return (
     <div className="flex justify-center my-6">
       <ins
         className="kakao_ad_area"
         style={{ display: "none" }}
         data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
-        data-ad-width="300"
-        data-ad-height="250"
-      ></ins>
+        data-ad-width="320"
+        data-ad-height="100"
+      />
       <script
         type="text/javascript"
         src="//t1.daumcdn.net/kas/static/ba.min.js"
         async
-      ></script>
+      />
+    </div>
+  );
+}
+
+/** 320×50 표준 모바일 배너 — 스크롤 흐름 방해 없는 자리에 사용 */
+function KakaoAdSmall() {
+  return (
+    <div className="flex justify-center my-4">
+      <ins
+        className="kakao_ad_area"
+        style={{ display: "none" }}
+        data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
+        data-ad-width="320"
+        data-ad-height="50"
+      />
+    </div>
+  );
+}
+
+/** 하단 고정 sticky 배너 — 항상 노출되어 수익 극대화 */
+function StickyBannerAd() {
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-white border-t border-gray-200 py-1">
+      <ins
+        className="kakao_ad_area"
+        style={{ display: "none" }}
+        data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
+        data-ad-width="320"
+        data-ad-height="50"
+      />
     </div>
   );
 }
@@ -430,7 +462,8 @@ function NavBar({
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer className="mt-12 py-6 border-t border-gray-200 text-center text-sm text-gray-400 space-y-2">
+    // pb-16: sticky 배너 높이만큼 하단 여백 확보
+    <footer className="mt-12 pb-16 py-6 border-t border-gray-200 text-center text-sm text-gray-400 space-y-2">
       <p>© 2026 염우진 · All rights reserved</p>
       <div className="flex justify-center gap-6 flex-wrap">
         <a
@@ -538,98 +571,116 @@ export default function Home() {
   // ── DETAIL ──────────────────────────────────────────────────────────────────
   if (mode === "detail" && calcResult && selectedSchool) {
     return (
-      <DetailedAnalysis
-        analysis={calcResult.analysis}
-        school={selectedSchool}
-        score={calcResult.score}
-        probability={calcResult.probability}
-        onBack={() => setMode("calculator")}
-      />
+      <>
+        <DetailedAnalysis
+          analysis={calcResult.analysis}
+          school={selectedSchool}
+          score={calcResult.score}
+          probability={calcResult.probability}
+          onBack={() => setMode("calculator")}
+        />
+        <StickyBannerAd />
+      </>
     );
   }
 
   // ── HOME ────────────────────────────────────────────────────────────────────
   if (mode === "home") {
     return (
-      <main className="min-h-screen bg-white flex flex-col">
-        <div className="flex-1 flex flex-col items-center justify-center px-6 py-16">
-          <div className="text-center mb-12 max-w-xl">
-            <span className="inline-block bg-blue-800 text-white text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-6">
-              특목고 합격률 계산기
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-black text-blue-900 leading-tight mb-4">
-              나에게 맞는
-              <br />
-              특목고를 찾아보세요
-            </h1>
-            <p className="text-gray-500 text-base">
-              영재학교 · 과학고 · 외고 · 국제고 · 자사고 · 특성화고 합격 가능성을 내신 성적으로 분석합니다. |                           
-              개발자에게 후원하기 : 토스뱅크 1908-1226-7777 예금주 : 염우진
-            </p>
+      <>
+        <main className="min-h-screen bg-white flex flex-col">
+          <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 pb-20">
+            <div className="text-center mb-12 max-w-xl">
+              <span className="inline-block bg-blue-800 text-white text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-6">
+                특목고 합격률 계산기
+              </span>
+              <h1 className="text-4xl sm:text-5xl font-black text-blue-900 leading-tight mb-4">
+                나에게 맞는
+                <br />
+                특목고를 찾아보세요
+              </h1>
+              <p className="text-gray-500 text-base">
+                영재학교 · 과학고 · 외고 · 국제고 · 자사고 · 특성화고 합격
+                가능성을 내신 성적으로 분석합니다. | 개발자에게 후원하기 :
+                토스뱅크 1908-1226-7777 예금주 : 염우진
+              </p>
+            </div>
+
+            {/* 홈 — 버튼 위: 320×50 (진입 직후 노출) */}
+            <KakaoAdSmall />
+
+            <div className="flex flex-col sm:flex-row gap-5 w-full max-w-2xl">
+              <button
+                type="button"
+                onClick={() => setMode("calculator")}
+                className="flex-1 bg-blue-800 hover:bg-blue-900 text-white rounded-2xl p-8 text-left transition-colors shadow-lg"
+              >
+                <p className="text-2xl font-black mb-2">합격률 계산기</p>
+                <p className="text-blue-200 text-sm leading-relaxed">
+                  희망 학교를 선택하고 내신 성적을 입력해 합격 가능성을
+                  분석합니다
+                </p>
+                <p className="mt-6 text-blue-300 text-sm font-semibold">
+                  시작하기 &rarr;
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode("recommend")}
+                className="flex-1 bg-white hover:bg-blue-50 text-blue-900 border-2 border-blue-800 rounded-2xl p-8 text-left transition-colors shadow-lg"
+              >
+                <p className="text-2xl font-black mb-2">맞춤 학교 추천</p>
+                <p className="text-gray-500 text-sm leading-relaxed">
+                  성적과 지역을 입력하면 최적의 특목고를 자동으로 추천해
+                  드립니다
+                </p>
+                <p className="mt-6 text-blue-700 text-sm font-semibold">
+                  추천받기 &rarr;
+                </p>
+              </button>
+            </div>
           </div>
-
-          <KakaoAd />
-
-          <div className="flex flex-col sm:flex-row gap-5 w-full max-w-2xl">
-            <button
-              type="button"
-              onClick={() => setMode("calculator")}
-              className="flex-1 bg-blue-800 hover:bg-blue-900 text-white rounded-2xl p-8 text-left transition-colors shadow-lg"
-            >
-              <p className="text-2xl font-black mb-2">합격률 계산기</p>
-              <p className="text-blue-200 text-sm leading-relaxed">
-                희망 학교를 선택하고 내신 성적을 입력해 합격 가능성을
-                분석합니다
-              </p>
-              <p className="mt-6 text-blue-300 text-sm font-semibold">
-                시작하기 &rarr;
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMode("recommend")}
-              className="flex-1 bg-white hover:bg-blue-50 text-blue-900 border-2 border-blue-800 rounded-2xl p-8 text-left transition-colors shadow-lg"
-            >
-              <p className="text-2xl font-black mb-2">맞춤 학교 추천</p>
-              <p className="text-gray-500 text-sm leading-relaxed">
-                성적과 지역을 입력하면 최적의 특목고를 자동으로 추천해
-                드립니다
-              </p>
-              <p className="mt-6 text-blue-700 text-sm font-semibold">
-                추천받기 &rarr;
-              </p>
-            </button>
-          </div>
-        </div>
-        <Footer />
-      </main>
+          <Footer />
+        </main>
+        <StickyBannerAd />
+      </>
     );
   }
 
   // ── CALCULATOR ──────────────────────────────────────────────────────────────
   if (mode === "calculator") {
     return (
-      <main className="min-h-screen bg-gray-50 flex flex-col">
-        <NavBar
-          title="합격률 계산기"
-          onBack={() => {
-            setMode("home");
-            setSelectedSchoolId("");
-            setCalcResult(null);
-          }}
-        />
+      <>
+        <main className="min-h-screen bg-gray-50 flex flex-col">
+          <NavBar
+            title="합격률 계산기"
+            onBack={() => {
+              setMode("home");
+              setSelectedSchoolId("");
+              setCalcResult(null);
+            }}
+          />
 
-        {!selectedSchool ? (
-          <div className="max-w-5xl mx-auto w-full px-6 py-8 flex-1">
-            <h2 className="text-2xl font-extrabold text-blue-900 mb-6">
-              지원 학교 선택
-            </h2>
+          {!selectedSchool ? (
+            <div className="max-w-5xl mx-auto w-full px-6 py-8 flex-1 pb-20">
+              <h2 className="text-2xl font-extrabold text-blue-900 mb-6">
+                지원 학교 선택
+              </h2>
 
-            <div className="flex flex-wrap gap-3 mb-6">
-              <div className="flex gap-2 flex-wrap">
-                {(["전체", "영재학교", "과학고", "외고", "국제고", "자사고(전국)", "특성화고"] as SchoolType[]).map(
-                  (t) => (
+              <div className="flex flex-wrap gap-3 mb-6">
+                <div className="flex gap-2 flex-wrap">
+                  {(
+                    [
+                      "전체",
+                      "영재학교",
+                      "과학고",
+                      "외고",
+                      "국제고",
+                      "자사고(전국)",
+                      "특성화고",
+                    ] as SchoolType[]
+                  ).map((t) => (
                     <FilterBtn
                       key={t}
                       active={schoolFilter === t}
@@ -638,206 +689,225 @@ export default function Home() {
                     >
                       {t}
                     </FilterBtn>
-                  )
-                )}
-              </div>
-              <input
-                className="flex-1 min-w-48 border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white"
-                placeholder="학교명 또는 지역 검색..."
-                value={schoolSearch}
-                onChange={(e) => setSchoolSearch(e.target.value)}
-              />
-            </div>
-
-            <KakaoAd />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {filteredSchools.map((school) => (
-                <button
-                  key={school.id}
-                  type="button"
-                  onClick={() => setSelectedSchoolId(school.id)}
-                  className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-left hover:shadow-md hover:border-blue-300 transition-all duration-200"
-                >
-                  <span
-                    className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(school.type)}`}
-                  >
-                    {school.type}
-                  </span>
-                  <p className="font-extrabold text-base text-blue-900 mb-1">
-                    {school.name}
-                  </p>
-                  <p className="text-xs text-gray-400 mb-0.5">
-                    {school.location}
-                  </p>
-                  <p className="text-xs text-gray-400">{school.history}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="max-w-2xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSchoolId("");
-                setCalcResult(null);
-              }}
-              className="text-sm text-blue-700 font-semibold hover:underline"
-            >
-              &larr; 학교 다시 선택
-            </button>
-
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <span
-                className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(selectedSchool.type)}`}
-              >
-                {selectedSchool.type}
-              </span>
-              <h2 className="text-2xl font-black text-blue-900 mb-2">
-                {selectedSchool.name}
-              </h2>
-              <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
-                <span>{selectedSchool.location}</span>
-                <span>{selectedSchool.studentCount}</span>
-                <span>{selectedSchool.history}</span>
-              </div>
-              <p className="text-sm text-gray-600 leading-relaxed">
-                {selectedSchool.description}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-sm font-bold text-gray-600">현재 학년</span>
-              {[1, 2, 3].map((y) => (
-                <FilterBtn
-                  key={y}
-                  active={gradeYear === y}
-                  onClick={() => setGradeYear(y)}
-                >
-                  {y}학년
-                </FilterBtn>
-              ))}
-            </div>
-
-            <GradeInput
-              gradeYear={gradeYear}
-              grades={grades}
-              setGrades={setGrades}
-              selectedOptional={selectedOptional}
-              setSelectedOptional={setSelectedOptional}
-            />
-
-            <button
-              type="button"
-              onClick={handleCalculate}
-              className="w-full py-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-extrabold text-base transition-colors shadow-md"
-            >
-              합격률 분석하기
-            </button>
-
-            {calcResult && (
-              <>
-                <KakaoAd />
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                  <h3 className="font-extrabold text-lg text-blue-900 mb-5">
-                    {selectedSchool.name} 합격 분석
-                  </h3>
-                  <div className="flex justify-around mb-5">
-                    <div className="text-center">
-                      <p className="text-xs text-gray-500 mb-1">환산 점수</p>
-                      <p className="text-4xl font-black text-blue-800">
-                        {calcResult.score}
-                      </p>
-                    </div>
-                    <div className="w-px bg-gray-200" />
-                    <div className="text-center">
-                      <p className="text-xs text-gray-500 mb-1">합격 확률</p>
-                      <p className="text-4xl font-black text-blue-800">
-                        {calcResult.probability}%
-                      </p>
-                    </div>
-                  </div>
-                  <div className="w-full bg-gray-100 rounded-full h-3 mb-6 overflow-hidden">
-                    <div
-                      className="bg-blue-700 h-3 rounded-full transition-all duration-700"
-                      style={{ width: `${calcResult.probability}%` }}
-                    />
-                  </div>
-                   
-                  <button
-                    onClick={() => setMode("detail")}
-                    className="w-full py-3 bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-xl font-black text-sm shadow-lg hover:scale-[1.02] transition-transform mb-4"
-                  >
-                    프리미엄 정밀 분석 리포트 열람하기 (Free)
-                  </button>
-
-                  <p className="text-sm text-center text-gray-500">
-                    {calcResult.probability >= 70
-                      ? "안정권입니다. 현재 성적을 유지하세요."
-                      : calcResult.probability >= 40
-                      ? "적정권입니다. 조금 더 노력하면 합격 가능합니다."
-                      : "도전권입니다. 취약 과목 집중 보완이 필요합니다."}
-                  </p>
+                  ))}
                 </div>
-                <AnalysisPanel analysis={calcResult.analysis} />
-              </>
-            )}
-            {!calcResult && <KakaoAd />}
-          </div>
-        )}
+                <input
+                  className="flex-1 min-w-48 border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white"
+                  placeholder="학교명 또는 지역 검색..."
+                  value={schoolSearch}
+                  onChange={(e) => setSchoolSearch(e.target.value)}
+                />
+              </div>
 
-        <Footer />
-      </main>
+              {/* 학교 리스트 상단: 320×100 (탐색 중 자연스러운 노출) */}
+              <KakaoAdLarge />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {filteredSchools.map((school) => (
+                  <button
+                    key={school.id}
+                    type="button"
+                    onClick={() => setSelectedSchoolId(school.id)}
+                    className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-left hover:shadow-md hover:border-blue-300 transition-all duration-200"
+                  >
+                    <span
+                      className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(school.type)}`}
+                    >
+                      {school.type}
+                    </span>
+                    <p className="font-extrabold text-base text-blue-900 mb-1">
+                      {school.name}
+                    </p>
+                    <p className="text-xs text-gray-400 mb-0.5">
+                      {school.location}
+                    </p>
+                    <p className="text-xs text-gray-400">{school.history}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="max-w-2xl mx-auto w-full px-6 py-8 flex-1 space-y-6 pb-20">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSchoolId("");
+                  setCalcResult(null);
+                }}
+                className="text-sm text-blue-700 font-semibold hover:underline"
+              >
+                &larr; 학교 다시 선택
+              </button>
+
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <span
+                  className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${typeBadgeClass(selectedSchool.type)}`}
+                >
+                  {selectedSchool.type}
+                </span>
+                <h2 className="text-2xl font-black text-blue-900 mb-2">
+                  {selectedSchool.name}
+                </h2>
+                <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
+                  <span>{selectedSchool.location}</span>
+                  <span>{selectedSchool.studentCount}</span>
+                  <span>{selectedSchool.history}</span>
+                </div>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  {selectedSchool.description}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-sm font-bold text-gray-600">
+                  현재 학년
+                </span>
+                {[1, 2, 3].map((y) => (
+                  <FilterBtn
+                    key={y}
+                    active={gradeYear === y}
+                    onClick={() => setGradeYear(y)}
+                  >
+                    {y}학년
+                  </FilterBtn>
+                ))}
+              </div>
+
+              <GradeInput
+                gradeYear={gradeYear}
+                grades={grades}
+                setGrades={setGrades}
+                selectedOptional={selectedOptional}
+                setSelectedOptional={setSelectedOptional}
+              />
+
+              <button
+                type="button"
+                onClick={handleCalculate}
+                className="w-full py-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-extrabold text-base transition-colors shadow-md"
+              >
+                합격률 분석하기
+              </button>
+
+              {calcResult && (
+                <>
+                  {/* 결과 직후: 320×100 — CTR 가장 높은 자리 🔥 */}
+                  <KakaoAdLarge />
+
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h3 className="font-extrabold text-lg text-blue-900 mb-5">
+                      {selectedSchool.name} 합격 분석
+                    </h3>
+                    <div className="flex justify-around mb-5">
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500 mb-1">환산 점수</p>
+                        <p className="text-4xl font-black text-blue-800">
+                          {calcResult.score}
+                        </p>
+                      </div>
+                      <div className="w-px bg-gray-200" />
+                      <div className="text-center">
+                        <p className="text-xs text-gray-500 mb-1">합격 확률</p>
+                        <p className="text-4xl font-black text-blue-800">
+                          {calcResult.probability}%
+                        </p>
+                      </div>
+                    </div>
+                    <div className="w-full bg-gray-100 rounded-full h-3 mb-6 overflow-hidden">
+                      <div
+                        className="bg-blue-700 h-3 rounded-full transition-all duration-700"
+                        style={{ width: `${calcResult.probability}%` }}
+                      />
+                    </div>
+
+                    <button
+                      onClick={() => setMode("detail")}
+                      className="w-full py-3 bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-xl font-black text-sm shadow-lg hover:scale-[1.02] transition-transform mb-4"
+                    >
+                      프리미엄 정밀 분석 리포트 열람하기 (Free)
+                    </button>
+
+                    <p className="text-sm text-center text-gray-500">
+                      {calcResult.probability >= 70
+                        ? "안정권입니다. 현재 성적을 유지하세요."
+                        : calcResult.probability >= 40
+                        ? "적정권입니다. 조금 더 노력하면 합격 가능합니다."
+                        : "도전권입니다. 취약 과목 집중 보완이 필요합니다."}
+                    </p>
+                  </div>
+                  <AnalysisPanel analysis={calcResult.analysis} />
+                </>
+              )}
+
+              {/* 결과 미출력 시: 320×100 (입력 유도 구간) */}
+              {!calcResult && <KakaoAdLarge />}
+            </div>
+          )}
+
+          <Footer />
+        </main>
+        <StickyBannerAd />
+      </>
     );
   }
 
   // ── RECOMMEND ──────────────────────────────────────────────────────────────
   return (
-    <main className="min-h-screen bg-gray-50 flex flex-col">
-      <NavBar
-        title="맞춤 학교 추천"
-        onBack={() => setMode("home")}
-      />
+    <>
+      <main className="min-h-screen bg-gray-50 flex flex-col">
+        <NavBar title="맞춤 학교 추천" onBack={() => setMode("home")} />
 
-      <div className="max-w-3xl mx-auto w-full px-6 py-8 flex-1 space-y-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-sm font-bold text-gray-600 w-16">현재 학년</span>
-            <div className="flex gap-2">
-              {[1, 2, 3].map((y) => (
-                <FilterBtn
-                  key={y}
-                  active={recGradeYear === y}
-                  onClick={() => setRecGradeYear(y)}
-                >
-                  {y}학년
-                </FilterBtn>
-              ))}
+        <div className="max-w-3xl mx-auto w-full px-6 py-8 flex-1 space-y-6 pb-20">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-sm font-bold text-gray-600 w-16">
+                현재 학년
+              </span>
+              <div className="flex gap-2">
+                {[1, 2, 3].map((y) => (
+                  <FilterBtn
+                    key={y}
+                    active={recGradeYear === y}
+                    onClick={() => setRecGradeYear(y)}
+                  >
+                    {y}학년
+                  </FilterBtn>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-start gap-3 flex-wrap">
-            <span className="text-sm font-bold text-gray-600 w-16 pt-1">지역</span>
-            <div className="flex flex-wrap gap-2">
-              {REGIONS.map((r) => (
-                <FilterBtn
-                  key={r}
-                  active={recRegion === r}
-                  onClick={() => setRecRegion(r)}
-                  small
-                >
-                  {r}
-                </FilterBtn>
-              ))}
+            <div className="flex items-start gap-3 flex-wrap">
+              <span className="text-sm font-bold text-gray-600 w-16 pt-1">
+                지역
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {REGIONS.map((r) => (
+                  <FilterBtn
+                    key={r}
+                    active={recRegion === r}
+                    onClick={() => setRecRegion(r)}
+                    small
+                  >
+                    {r}
+                  </FilterBtn>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-sm font-bold text-gray-600 w-16">유형</span>
-            <div className="flex gap-2 flex-wrap">
-              {(["전체", "영재학교", "과학고", "외고", "국제고", "자사고(전국)", "특성화고"] as SchoolType[]).map(
-                (t) => (
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-sm font-bold text-gray-600 w-16">유형</span>
+              <div className="flex gap-2 flex-wrap">
+                {(
+                  [
+                    "전체",
+                    "영재학교",
+                    "과학고",
+                    "외고",
+                    "국제고",
+                    "자사고(전국)",
+                    "특성화고",
+                  ] as SchoolType[]
+                ).map((t) => (
                   <FilterBtn
                     key={t}
                     active={recType === t}
@@ -846,78 +916,84 @@ export default function Home() {
                   >
                     {t}
                   </FilterBtn>
-                )
-              )}
+                ))}
+              </div>
             </div>
           </div>
+
+          <GradeInput
+            gradeYear={recGradeYear}
+            grades={recGrades}
+            setGrades={setRecGrades}
+            selectedOptional={recOptional}
+            setSelectedOptional={setRecOptional}
+          />
+
+          <button
+            type="button"
+            onClick={handleRecommend}
+            className="w-full py-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-extrabold text-base transition-colors shadow-md"
+          >
+            맞춤 학교 추천받기
+          </button>
+
+          {recResult && (
+            <div className="space-y-4">
+              <h3 className="text-xl font-extrabold text-blue-900">
+                추천 결과{" "}
+                <span className="text-gray-400 font-semibold text-base">
+                  ({recResult.length}개교)
+                </span>
+              </h3>
+
+              {/* 추천 결과 직후: 320×100 🔥 */}
+              <KakaoAdLarge />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {recResult.map(({ school, score, tier }) => (
+                  <div
+                    key={school.id}
+                    className={`bg-white rounded-2xl shadow-sm border p-5 ${tierBorderClass(tier)}`}
+                  >
+                    <div className="flex gap-2 items-center mb-3">
+                      <span
+                        className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${tierBadgeClass(tier)}`}
+                      >
+                        {tier}
+                      </span>
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${typeBadgeClass(school.type)}`}
+                      >
+                        {school.type}
+                      </span>
+                    </div>
+                    <p className="font-extrabold text-blue-900 text-sm mb-1">
+                      {school.name}
+                    </p>
+                    <p className="text-xs text-gray-400 mb-3">
+                      {school.location}
+                    </p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-gray-400">환산점수</span>
+                      <span className="font-extrabold text-blue-800">
+                        {score}점
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
+
+          {/* 결과 미출력 시: 320×100 */}
+          {!recResult && <KakaoAdLarge />}
         </div>
 
-        <GradeInput
-          gradeYear={recGradeYear}
-          grades={recGrades}
-          setGrades={setRecGrades}
-          selectedOptional={recOptional}
-          setSelectedOptional={setRecOptional}
-        />
-
-        <button
-          type="button"
-          onClick={handleRecommend}
-          className="w-full py-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-extrabold text-base transition-colors shadow-md"
-        >
-          맞춤 학교 추천받기
-        </button>
-
-        {recResult && (
-          <div className="space-y-4">
-            <h3 className="text-xl font-extrabold text-blue-900">
-              추천 결과{" "}
-              <span className="text-gray-400 font-semibold text-base">
-                ({recResult.length}개교)
-              </span>
-            </h3>
-
-            <KakaoAd />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {recResult.map(({ school, score, tier }) => (
-                <div
-                  key={school.id}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 ${tierBorderClass(tier)}`}
-                >
-                  <div className="flex gap-2 items-center mb-3">
-                    <span
-                      className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${tierBadgeClass(tier)}`}
-                    >
-                      {tier}
-                    </span>
-                    <span
-                      className={`text-xs font-bold px-2 py-0.5 rounded-full ${typeBadgeClass(school.type)}`}
-                    >
-                      {school.type}
-                    </span>
-                  </div>
-                  <p className="font-extrabold text-blue-900 text-sm mb-1">
-                    {school.name}
-                  </p>
-                  <p className="text-xs text-gray-400 mb-3">{school.location}</p>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-400">환산점수</span>
-                    <span className="font-extrabold text-blue-800">
-                      {score}점
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
-        {!recResult && <KakaoAd />}
-      </div>
-
-      <Footer />
-    </main>
+        <Footer />
+      </main>
+      <StickyBannerAd />
+    </>
   );
 }
