@@ -69,7 +69,7 @@ function KakaoAdLarge() {
       <ins
         className="kakao_ad_area"
         style={{ display: "none" }}
-        data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
+        data-ad-unit="DAN-LMPuJ53hk4gqnVud"
         data-ad-width="320"
         data-ad-height="100"
       />
@@ -89,7 +89,7 @@ function KakaoAdSmall() {
       <ins
         className="kakao_ad_area"
         style={{ display: "none" }}
-        data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
+        data-ad-unit="DAN-t6Tsn453R7nQhkDk"
         data-ad-width="320"
         data-ad-height="50"
       />
@@ -104,7 +104,7 @@ function StickyBannerAd() {
       <ins
         className="kakao_ad_area"
         style={{ display: "none" }}
-        data-ad-unit="DAN-ksmhgjpBaQpwMTEp"
+        data-ad-unit="DAN-t6Tsn453R7nQhkDk"
         data-ad-width="320"
         data-ad-height="50"
       />
