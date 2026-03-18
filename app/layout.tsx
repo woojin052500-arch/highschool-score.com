@@ -50,10 +50,16 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        {/* Google AdSense */}
         <Script
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9094489069910640"
           crossOrigin="anonymous"
           strategy="lazyOnload"
+        />
+        {/* Kakao AdFit — 페이지 전체에서 한 번만 로드 */}
+        <Script
+          src="//t1.daumcdn.net/kas/static/ba.min.js"
+          strategy="afterInteractive"
         />
         {children}
       </body>
