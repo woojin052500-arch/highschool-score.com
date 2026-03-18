@@ -62,7 +62,7 @@ const REGIONS = [
 
 // ─── Ad Components ────────────────────────────────────────────────────────────
 
-/** 320×100 대형 모바일 배너 — 결과 직후·리스트 상단 등 CTR 높은 자리에 사용 */
+/** 320×100 대형 모바일 배너 */
 function KakaoAdLarge() {
   return (
     <div className="flex justify-center my-6">
@@ -73,16 +73,11 @@ function KakaoAdLarge() {
         data-ad-width="320"
         data-ad-height="100"
       />
-      <script
-        type="text/javascript"
-        src="//t1.daumcdn.net/kas/static/ba.min.js"
-        async
-      />
     </div>
   );
 }
 
-/** 320×50 표준 모바일 배너 — 스크롤 흐름 방해 없는 자리에 사용 */
+/** 320×50 표준 모바일 배너 */
 function KakaoAdSmall() {
   return (
     <div className="flex justify-center my-4">
@@ -97,7 +92,7 @@ function KakaoAdSmall() {
   );
 }
 
-/** 하단 고정 sticky 배너 — 항상 노출되어 수익 극대화 */
+/** 하단 고정 sticky 배너 */
 function StickyBannerAd() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-white border-t border-gray-200 py-1">
@@ -345,7 +340,6 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
       <h3 className="text-lg font-extrabold text-blue-900">성적 분석</h3>
 
-      {/* 추이 */}
       <div className="bg-blue-50 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
         <span className={`font-extrabold text-lg ${trendColorClass}`}>
           {trendArrow}
@@ -361,7 +355,6 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
         </span>
       </div>
 
-      {/* 강점 / 약점 */}
       <div className="flex gap-3 flex-wrap">
         <div className="flex-1 min-w-32 bg-green-50 border border-green-100 rounded-xl p-4">
           <p className="text-xs font-bold text-green-700 mb-2">강점 과목</p>
@@ -391,7 +384,6 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
         </div>
       </div>
 
-      {/* 바 차트 */}
       <div className="space-y-2">
         {Object.entries(analysis.subjectAverages)
           .filter(([, v]) => v > 0)
@@ -413,7 +405,6 @@ function AnalysisPanel({ analysis }: { analysis: ScoreAnalysis }) {
           ))}
       </div>
 
-      {/* 학기별 점수 */}
       {analysis.semesterScores.length > 1 && (
         <div className="flex flex-wrap gap-2 bg-gray-50 rounded-xl p-3">
           {analysis.semesterScores.map((s, i) => (
@@ -462,7 +453,6 @@ function NavBar({
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    // pb-16: sticky 배너 높이만큼 하단 여백 확보
     <footer className="mt-12 pb-16 py-6 border-t border-gray-200 text-center text-sm text-gray-400 space-y-2">
       <p>© 2026 염우진 · All rights reserved</p>
       <div className="flex justify-center gap-6 flex-wrap">
@@ -606,7 +596,6 @@ export default function Home() {
               </p>
             </div>
 
-            {/* 홈 — 버튼 위: 320×50 (진입 직후 노출) */}
             <KakaoAdSmall />
 
             <div className="flex flex-col sm:flex-row gap-5 w-full max-w-2xl">
@@ -699,7 +688,6 @@ export default function Home() {
                 />
               </div>
 
-              {/* 학교 리스트 상단: 320×100 (탐색 중 자연스러운 노출) */}
               <KakaoAdLarge />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -791,7 +779,6 @@ export default function Home() {
 
               {calcResult && (
                 <>
-                  {/* 결과 직후: 320×100 — CTR 가장 높은 자리 🔥 */}
                   <KakaoAdLarge />
 
                   <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -839,7 +826,6 @@ export default function Home() {
                 </>
               )}
 
-              {/* 결과 미출력 시: 320×100 (입력 유도 구간) */}
               {!calcResult && <KakaoAdLarge />}
             </div>
           )}
@@ -851,7 +837,7 @@ export default function Home() {
     );
   }
 
-  // ── RECOMMEND ──────────────────────────────────────────────────────────────
+  // ── RECOMMEND ───────────────────────────────────────────────────────────────
   return (
     <>
       <main className="min-h-screen bg-gray-50 flex flex-col">
@@ -946,7 +932,6 @@ export default function Home() {
                 </span>
               </h3>
 
-              {/* 추천 결과 직후: 320×100 🔥 */}
               <KakaoAdLarge />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -987,7 +972,6 @@ export default function Home() {
 
           {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
 
-          {/* 결과 미출력 시: 320×100 */}
           {!recResult && <KakaoAdLarge />}
         </div>
 
