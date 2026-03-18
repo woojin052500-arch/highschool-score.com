@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { schools, School } from "../data/school";
 import {
   calculateScore,
@@ -62,33 +62,65 @@ const REGIONS = [
 
 // ─── Ad Components ────────────────────────────────────────────────────────────
 
+function KakaoAdBanner({
+  unit,
+  width,
+  height,
+  containerClass,
+}: {
+  unit: string;
+  width: number;
+  height: number;
+  containerClass?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ref.current) return;
+
+    // 이전 내용 초기화
+    ref.current.innerHTML = "";
+
+    // ins 태그 동적 생성
+    const ins = document.createElement("ins");
+    ins.className = "kakao_ad_area";
+    ins.style.display = "none";
+    ins.setAttribute("data-ad-unit", unit);
+    ins.setAttribute("data-ad-width", String(width));
+    ins.setAttribute("data-ad-height", String(height));
+    ref.current.appendChild(ins);
+
+    // 스크립트 동적 재실행 (캐시에서 즉시 실행됨)
+    const script = document.createElement("script");
+    script.src = "//t1.daumcdn.net/kas/static/ba.min.js";
+    script.async = true;
+    ref.current.appendChild(script);
+  }, [unit, width, height]);
+
+  return <div ref={ref} className={containerClass} />;
+}
+
 /** 320×100 대형 모바일 배너 */
 function KakaoAdLarge() {
   return (
-    <div className="flex justify-center my-6">
-      <ins
-        className="kakao_ad_area"
-        style={{ display: "none" }}
-        data-ad-unit="DAN-LMPuJ53hk4gqnVud"
-        data-ad-width="320"
-        data-ad-height="100"
-      />
-    </div>
+    <KakaoAdBanner
+      unit="DAN-LMPuJ53hk4gqnVud"
+      width={320}
+      height={100}
+      containerClass="flex justify-center my-6"
+    />
   );
 }
 
 /** 320×50 표준 모바일 배너 */
 function KakaoAdSmall() {
   return (
-    <div className="flex justify-center my-4">
-      <ins
-        className="kakao_ad_area"
-        style={{ display: "none" }}
-        data-ad-unit="DAN-t6Tsn453R7nQhkDk"
-        data-ad-width="320"
-        data-ad-height="50"
-      />
-    </div>
+    <KakaoAdBanner
+      unit="DAN-t6Tsn453R7nQhkDk"
+      width={320}
+      height={50}
+      containerClass="flex justify-center my-4"
+    />
   );
 }
 
@@ -96,12 +128,10 @@ function KakaoAdSmall() {
 function StickyBannerAd() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-white border-t border-gray-200 py-1">
-      <ins
-        className="kakao_ad_area"
-        style={{ display: "none" }}
-        data-ad-unit="DAN-t6Tsn453R7nQhkDk"
-        data-ad-width="320"
-        data-ad-height="50"
+      <KakaoAdBanner
+        unit="DAN-t6Tsn453R7nQhkDk"
+        width={320}
+        height={50}
       />
     </div>
   );
