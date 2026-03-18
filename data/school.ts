@@ -4,21 +4,22 @@ export type SubjectWeights = {
   english: number;
   science: number;
   social: number;
-  arts?: number; // 예술 교과 (예고용)
+  arts?: number;
 };
 
 export type GradeWeights = {
   semesterWeights: number[];
 };
 
-// 학교 유형을 6가지로 세분화
 export type SchoolType =
   | "영재학교"
   | "과학고"
   | "외고"
   | "국제고"
   | "자사고(전국)"
+  | "자사고(지역)"
   | "특성화고"
+  | "마이스터고"
   | "예술고";
 
 export type School = {
@@ -145,7 +146,7 @@ export const schools: School[] = [
   },
 
   // ══════════════════════════════════════════════════════════════════
-  // 과학고 (시도 교육청 소속)
+  // 과학고
   // ══════════════════════════════════════════════════════════════════
   {
     id: "sejong-science",
@@ -346,6 +347,19 @@ export const schools: School[] = [
     subjectWeights: { korean: 1.5, math: 1, english: 2.2, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
+  {
+    id: "jeonnam-foreign",
+    name: "전라남도외국어고등학교",
+    type: "외고",
+    location: "전라남도 영광군 영광읍 물무로 293",
+    region: "전남",
+    studentCount: "약 480명",
+    history: "2002년 개교 (공립)",
+    description:
+      "전라남도 유일의 공립 외고. 기숙형 학교로 영어·일어·중어 전공어를 운영하며 글로벌 인재를 양성합니다.",
+    subjectWeights: { korean: 1.5, math: 1, english: 2.2, science: 0.5, social: 1 },
+    gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+  },
 
   // ══════════════════════════════════════════════════════════════════
   // 국제고
@@ -404,7 +418,7 @@ export const schools: School[] = [
   },
 
   // ══════════════════════════════════════════════════════════════════
-  // 자사고 (전국단위 10개교)
+  // 자사고 (전국단위)
   // ══════════════════════════════════════════════════════════════════
   {
     id: "hana",
@@ -536,8 +550,26 @@ export const schools: School[] = [
     subjectWeights: { korean: 1.5, math: 2, english: 1.5, science: 1.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
+
   // ══════════════════════════════════════════════════════════════════
-  // 예술고 (사장님 요청 추가분)
+  // 자사고 (지역단위)
+  // ══════════════════════════════════════════════════════════════════
+  {
+    id: "iksan",
+    name: "익산고등학교",
+    type: "자사고(지역)",
+    location: "전북특별자치도 익산시 어양동 부송로 72",
+    region: "전북",
+    studentCount: "약 750명",
+    history: "1946년 개교, 자립형 사립고 (사립)",
+    description:
+      "전북 익산 대표 지역 자사고. 체계적인 학력 관리와 진학 지도로 전북 주요 의대·SKY 진학자를 꾸준히 배출합니다.",
+    subjectWeights: { korean: 1.5, math: 1.8, english: 1.5, science: 1.3, social: 1 },
+    gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+  },
+
+  // ══════════════════════════════════════════════════════════════════
+  // 예술고
   // ══════════════════════════════════════════════════════════════════
   {
     id: "seoul-arts",
@@ -563,6 +595,7 @@ export const schools: School[] = [
     subjectWeights: { korean: 1.5, math: 0.4, english: 1.5, science: 0.2, social: 1.2, arts: 2.0 },
     gradeWeights: { semesterWeights: [0.1, 0.1, 0.2, 0.2, 0.2, 0.2] },
   },
+
   // ══════════════════════════════════════════════════════════════════
   // 특성화고 (IT·디지털 분야)
   // ══════════════════════════════════════════════════════════════════
@@ -576,6 +609,114 @@ export const schools: School[] = [
     history: "2002년 개교 (사립, IT 특성화고, 전국 단위 모집)",
     description:
       "디미고(Dimigo). 전국 단위 기숙형 IT 특성화고. 웹프로그래밍·해킹방어·디지털콘텐츠·e-비즈니스 전공을 운영하며 졸업생 50% 이상이 인서울 대학에 진학합니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+  },
+  {
+    id: "sunlin-internet",
+    name: "선린인터넷고등학교",
+    type: "특성화고",
+    location: "서울특별시 용산구 원효로 97길 33",
+    region: "서울",
+    studentCount: "약 900명",
+    history: "1898년 개교, 2002년 인터넷고 전환 (공립)",
+    description:
+      "국내 최초 인터넷 특성화고. 소프트웨어과·인터넷비즈니스과·디지털콘텐츠과를 운영하며 IT 인재를 대거 배출합니다. 삼성·카카오·네이버 취업 및 명문대 진학 실적 우수.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
+  },
+  {
+    id: "samil-tech",
+    name: "삼일공업고등학교",
+    type: "특성화고",
+    location: "경기도 수원시 팔달구 매산로1가 39",
+    region: "경기",
+    studentCount: "약 1,100명",
+    history: "1946년 개교 (공립)",
+    description:
+      "수원 대표 공업계 특성화고. 기계·전기·전자·건축 등 공업 전 분야를 아우르는 다양한 학과를 운영하며 취업률과 기능올림픽 성적이 우수합니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
+  {
+    id: "samcheonpo-tech",
+    name: "삼천포공업고등학교",
+    type: "특성화고",
+    location: "경상남도 사천시 삼천포대로 538",
+    region: "경남",
+    studentCount: "약 700명",
+    history: "1965년 개교 (공립)",
+    description:
+      "경남 사천 소재 공업 특성화고. 기계·전기·전자·화학공업 분야 전문 인력을 양성하며 항공·방위산업 단지와 연계한 실무 교육이 강점입니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
+  {
+    id: "gyeonggi-machine",
+    name: "경기기계공업고등학교",
+    type: "특성화고",
+    location: "경기도 시흥시 공단1대로 394",
+    region: "경기",
+    studentCount: "약 1,200명",
+    history: "1969년 개교 (공립)",
+    description:
+      "경기도 최대 규모 기계계 공업 특성화고. 기계·자동화·로봇·금형 분야 최강 전문 인력 양성 학교로 기능올림픽 다수 입상 실적을 보유합니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
+  {
+    id: "seoul-electric",
+    name: "서울전자고등학교",
+    type: "특성화고",
+    location: "서울특별시 성동구 사근동 292",
+    region: "서울",
+    studentCount: "약 760명",
+    history: "1971년 개교 (공립)",
+    description:
+      "서울 소재 전자·통신 특성화고. 전자기기과·정보통신과·반도체과를 운영하며 삼성전자·LG전자 등 대기업 취업률이 높습니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
+
+  // ══════════════════════════════════════════════════════════════════
+  // 마이스터고
+  // ══════════════════════════════════════════════════════════════════
+  {
+    id: "busan-haesa",
+    name: "한국해양마이스터고등학교",
+    type: "마이스터고",
+    location: "부산광역시 영도구 태종로 727",
+    region: "부산",
+    studentCount: "약 540명",
+    history: "1919년 개교, 2011년 마이스터고 전환 (공립, 구 부산해사고)",
+    description:
+      "국내 유일 해운·항만 분야 마이스터고(구 부산해사고). 항해·기관·해양기계 전공을 운영하며 졸업 후 국적선사 취업률이 90% 이상에 달합니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1.2, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
+  {
+    id: "ims",
+    name: "인천기계마이스터고등학교",
+    type: "마이스터고",
+    location: "인천광역시 부평구 부평대로 24",
+    region: "인천",
+    studentCount: "약 600명",
+    history: "1964년 개교, 2011년 마이스터고 전환 (공립)",
+    description:
+      "인천 대표 기계 마이스터고. 스마트제조·금형·자동화 분야 최고 수준의 실습 환경을 갖추고 있으며 현대차·포스코 등 대기업 취업률이 높습니다.",
+    subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
+    gradeWeights: { semesterWeights: [0.1, 0.15, 0.2, 0.2, 0.2, 0.15] },
+  },
+  {
+    id: "daejeon-meister",
+    name: "대덕소프트웨어마이스터고등학교",
+    type: "마이스터고",
+    location: "대전광역시 유성구 대학로 289",
+    region: "대전",
+    studentCount: "약 300명",
+    history: "2020년 개교 (공립, SW 마이스터고)",
+    description:
+      "대전 대덕연구단지 인접 소프트웨어 마이스터고. 인공지능·빅데이터·임베디드 소프트웨어 전공을 운영하며 졸업 후 연구기관·IT기업 취업 및 대학 진학 실적이 우수합니다.",
     subjectWeights: { korean: 1, math: 1.5, english: 1, science: 1.5, social: 0.5 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
