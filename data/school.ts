@@ -360,6 +360,19 @@ export const schools: School[] = [
     subjectWeights: { korean: 1.5, math: 1, english: 2.2, science: 0.5, social: 1 },
     gradeWeights: { semesterWeights: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25] },
   },
+  {
+  id: "gimhae-foreign-lang",
+  name: "김해외국어고등학교",
+  type: "외고",
+  location: "경상남도 김해시 장유로 167-77",
+  region: "경남",
+  studentCount: "약 370명",
+  history: "2006년 개교, 경남 지역 유일의 공립 외국어고등학교",
+  description:
+    "경상남도 교육청 산하 공립 외고로, 영어·중국어, 영어·일본어 등 전공어 중심의 심화 교육 과정을 운영합니다. 수도권 주요 대학 및 어문 계열 진학 실적이 우수합니다.",
+  subjectWeights: { korean: 1.5, math: 1, english: 2, science: 0.5, social: 1.5 },
+  gradeWeights: { semesterWeights: [0.1, 0.1, 0.2, 0.2, 0.2, 0.2] },
+},
 
   // ══════════════════════════════════════════════════════════════════
   // 국제고
