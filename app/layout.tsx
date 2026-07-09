@@ -58,7 +58,7 @@ export default function RootLayout({
         />
         {/* Kakao AdFit — 페이지 전체에서 한 번만 로드 */}
         <Script
-          src="//t1.daumcdn.net/kas/static/ba.min.js"
+          src="//t1.kakaocdn.net/kas/static/ba.min.js"
           strategy="afterInteractive"
         />
         {children}

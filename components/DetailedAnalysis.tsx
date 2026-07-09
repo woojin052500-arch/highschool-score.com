@@ -5,6 +5,7 @@ import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer,
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
+import { AdMediumRect, AdBanner100 } from './KakaoAds';
 
 // UI 컴포넌트 직접 정의 (외부 라이브러리 의존성 제거)
 const Card = ({ children, className = "" }: any) => (
@@ -93,6 +94,8 @@ const DetailedAnalysis = ({
         </CardContent>
       </Card>
 
+      <AdMediumRect />
+
       {/* 세부 분석 데이터 */}
       <Card>
         <CardHeader>
@@ -113,6 +116,8 @@ const DetailedAnalysis = ({
           </div>
         </CardContent>
       </Card>
+
+      <AdBanner100 />
 
       <div className="bg-slate-100 p-4 rounded-lg text-xs text-slate-500 leading-relaxed">
         <p>• 본 데이터는 입력하신 성적을 바탕으로 산출된 예측치입니다.</p>

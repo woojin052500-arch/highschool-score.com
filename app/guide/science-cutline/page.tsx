@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdMediumRect, AdResponsiveTop, StickyBannerAd } from "../../../components/KakaoAds";
 
 export const metadata: Metadata = {
   title: "과학고 내신 커트라인 완벽 정리 | 합격 가능 점수 기준",
@@ -15,6 +16,8 @@ export default function Page() {
           과학고 내신 커트라인 완벽 정리
         </h1>
 
+        <AdResponsiveTop />
+
         <section className="bg-white p-6 rounded-2xl shadow">
           <h2 className="font-bold mb-2">과학고 내신 반영 방식</h2>
           <p className="text-sm text-slate-600">
@@ -29,6 +32,8 @@ export default function Page() {
           </p>
         </section>
 
+        <AdMediumRect />
+
         <section className="bg-indigo-600 text-white p-6 rounded-2xl shadow">
           <h2 className="font-bold mb-2">합격률 계산기</h2>
           <Link
@@ -39,7 +44,9 @@ export default function Page() {
           </Link>
         </section>
 
+        <div className="pb-16" />
       </div>
+      <StickyBannerAd />
     </main>
   );
 }

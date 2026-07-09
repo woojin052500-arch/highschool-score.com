@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import { schools, School } from "../data/school";
 import {
   calculateScore,
@@ -11,6 +11,7 @@ import {
   ScoreAnalysis,
 } from "../lib/calculateScore";
 import DetailedAnalysis from "../components/DetailedAnalysis";
+import { AdMediumRect, AdBanner100, AdResponsiveTop, StickyBannerAd } from "../components/KakaoAds";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode = "home" | "calculator" | "recommend" | "detail";
@@ -162,40 +163,6 @@ function MonsterDonateButton() {
       >
         {copied ? "✅ 복사 완료!" : "🥤 몬스터 한 캔 선물하기"}
       </button>
-    </div>
-  );
-}
-
-// ─── Kakao Ads ────────────────────────────────────────────────────────────────
-function KakaoAdBanner({ unit, width, height, containerClass }: { unit: string; width: number; height: number; containerClass?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!ref.current) return;
-    ref.current.innerHTML = "";
-    const ins = document.createElement("ins");
-    ins.className = "kakao_ad_area";
-    ins.style.display = "none";
-    ins.setAttribute("data-ad-unit", unit);
-    ins.setAttribute("data-ad-width", String(width));
-    ins.setAttribute("data-ad-height", String(height));
-    ref.current.appendChild(ins);
-    const script = document.createElement("script");
-    script.src = "//t1.daumcdn.net/kas/static/ba.min.js";
-    script.async = true;
-    ref.current.appendChild(script);
-  }, [unit, width, height]);
-  return <div ref={ref} className={containerClass} />;
-}
-const KakaoAdLarge = () => (
-  <KakaoAdBanner unit="DAN-LMPuJ53hk4gqnVud" width={320} height={100} containerClass="flex justify-center my-4" />
-);
-const KakaoAdSmall = () => (
-  <KakaoAdBanner unit="DAN-t6Tsn453R7nQhkDk" width={320} height={50} containerClass="flex justify-center my-3" />
-);
-function StickyBannerAd() {
-  return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-white/95 backdrop-blur border-t border-gray-100 py-1">
-      <KakaoAdBanner unit="DAN-t6Tsn453R7nQhkDk" width={320} height={50} />
     </div>
   );
 }
@@ -533,7 +500,7 @@ export default function Home() {
           </div>
 
           <div className="max-w-lg mx-auto px-5 py-6 pb-40 space-y-4">
-            <KakaoAdSmall />
+            <AdResponsiveTop />
 
             {/* Action cards */}
             <button
@@ -602,6 +569,7 @@ export default function Home() {
               </div>
             </div>
 
+            <AdMediumRect />
             <Footer />
           </div>
         </main>
@@ -642,7 +610,7 @@ export default function Home() {
                 />
               </div>
 
-              <KakaoAdLarge />
+              <AdBanner100 />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {filteredSchools.map((school) => {
@@ -667,6 +635,8 @@ export default function Home() {
                   );
                 })}
               </div>
+
+              <AdMediumRect />
             </div>
           ) : (
             <div className="max-w-xl mx-auto px-4 py-5 pb-40 space-y-4">
@@ -696,6 +666,8 @@ export default function Home() {
                   <p className="text-xs text-gray-500 leading-relaxed">{selectedSchool.description}</p>
                 </div>
               </div>
+
+              <AdBanner100 />
 
               {/* Grade year selector */}
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
@@ -727,7 +699,7 @@ export default function Home() {
 
               {calcResult && (
                 <>
-                  <KakaoAdLarge />
+                  <AdMediumRect />
 
                   {/* Result card */}
                   <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -779,7 +751,7 @@ export default function Home() {
                 </>
               )}
 
-              {!calcResult && <KakaoAdLarge />}
+              {!calcResult && <AdMediumRect />}
               <Footer />
             </div>
           )}
@@ -832,6 +804,8 @@ export default function Home() {
             </div>
           </div>
 
+          <AdBanner100 />
+
           <GradeInput
             gradeYear={recGradeYear}
             grades={recGrades}
@@ -853,7 +827,7 @@ export default function Home() {
               <p className="text-xs font-extrabold text-gray-400 uppercase tracking-widest">
                 추천 결과 <span className="text-indigo-500">{recResult.length}개교</span>
               </p>
-              <KakaoAdLarge />
+              <AdMediumRect />
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {recResult.map(({ school, score, tier }) => {
                   const tc = TIER_CONFIG[tier];
@@ -885,7 +859,7 @@ export default function Home() {
           )}
 
           {recAnalysis && <AnalysisPanel analysis={recAnalysis} />}
-          {!recResult && <KakaoAdLarge />}
+          {!recResult && <AdMediumRect />}
           <Footer />
         </div>
       </main>

@@ -1,3 +1,5 @@
+import { AdMediumRect, AdResponsiveTop, StickyBannerAd } from "../../components/KakaoAds";
+
 export const metadata = {
   title: "특목고 합격 확률 계산기 가이드 | 과학고·외고 내신 점수 계산",
   description: "과학고, 외국어고 내신 점수 계산 방법과 합격 확률 기준을 안내합니다.",
@@ -19,6 +21,8 @@ export default function GuidePage() {
         합격 가능성을 예측합니다.
 
       </p>
+
+      <AdResponsiveTop />
 
       <h2 className="text-xl font-semibold mt-6 mb-2">
         1. 반영 과목
@@ -48,6 +52,11 @@ export default function GuidePage() {
         ※ 실제 합격 여부는 면접, 자기소개서 등
         다른 요소에 의해 달라질 수 있습니다.
       </p>
+
+      <AdMediumRect />
+
+      <div className="pb-16" />
+      <StickyBannerAd />
     </main>
   );
 }

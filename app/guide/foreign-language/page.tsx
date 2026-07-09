@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { AdMediumRect, AdResponsiveTop, StickyBannerAd } from '../../../components/KakaoAds'
 
 export const metadata: Metadata = {
   title: '외고 합격률 계산법 완벽 가이드 (2026)',
@@ -34,6 +35,8 @@ export default function ForeignLanguageGuidePage() {
         이 페이지에서는 외고 합격률 계산의 핵심을 설명합니다.
       </p>
 
+      <AdResponsiveTop />
+
       <h2 className="text-xl font-semibold mt-10 mb-3">
         외고는 어떤 내신을 중요하게 볼까?
       </h2>
@@ -64,6 +67,8 @@ export default function ForeignLanguageGuidePage() {
         특목고 합격률 계산기 사용하기
       </Link>
 
+      <AdMediumRect />
+
       <h2 className="text-xl font-semibold mt-12 mb-3">
         외고 vs 과학고 차이
       </h2>
@@ -80,6 +85,9 @@ export default function ForeignLanguageGuidePage() {
         </Link>
         을 확인하세요.
       </div>
+
+      <div className="pb-20" />
+      <StickyBannerAd />
     </main>
   )
 }

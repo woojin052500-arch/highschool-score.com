@@ -1,3 +1,5 @@
+import { AdMediumRect, AdResponsiveTop, StickyBannerAd } from "../../components/KakaoAds";
+
 export const metadata = {
   title: "사이트 소개 | 특목고 점수 & 합격률 계산기",
   description: "특목고 내신 점수 기반 합격 확률 계산기 사이트 소개 페이지입니다.",
@@ -22,6 +24,8 @@ export default function AboutPage() {
         예상 점수와 합격 가능성을 계산해줍니다.
       </p>
 
+      <AdResponsiveTop />
+
       <p className="mb-4">
         본 계산 결과는 참고용이며,
         실제 전형 결과는 학교별 기준과 해마다 달라질 수 있습니다.
@@ -30,6 +34,11 @@ export default function AboutPage() {
       <p className="text-gray-600">
         ※ 본 사이트는 공식 기관이 아닌 개인 프로젝트입니다.
       </p>
+
+      <AdMediumRect />
+
+      <div className="pb-16" />
+      <StickyBannerAd />
     </main>
   );
 }

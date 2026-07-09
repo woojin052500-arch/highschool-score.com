@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { AdMediumRect, AdResponsiveTop, StickyBannerAd } from '../../../components/KakaoAds'
 
 export const metadata: Metadata = {
   title: '과학고 내신 커트라인 총정리 (2026 기준)',
@@ -34,6 +35,8 @@ export default function GradeCutGuidePage() {
         이 페이지에서는 과학고 내신 반영 방식과
         실제 합격 커트라인 범위를 정리합니다.
       </p>
+
+      <AdResponsiveTop />
 
       <h2 className="text-xl font-semibold mt-10 mb-3">
         과학고는 내신을 어떻게 반영하나?
@@ -73,6 +76,8 @@ export default function GradeCutGuidePage() {
         과학고 합격률 계산기 바로가기
       </Link>
 
+      <AdMediumRect />
+
       <h2 className="text-xl font-semibold mt-12 mb-3">
         과학고 준비 시 주의할 점
       </h2>
@@ -89,6 +94,9 @@ export default function GradeCutGuidePage() {
         </Link>
         을 확인하세요.
       </div>
+
+      <div className="pb-20" />
+      <StickyBannerAd />
     </main>
   )
 }
