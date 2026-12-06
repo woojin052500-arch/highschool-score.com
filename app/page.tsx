@@ -11,6 +11,7 @@ import {
   ScoreAnalysis,
 } from "../lib/calculateScore";
 import DetailedAnalysis from "../components/DetailedAnalysis";
+import CrossServiceLinks from "../components/CrossServiceLinks";
 import { AdMediumRect, AdBanner100, AdResponsiveTop, StickyBannerAd } from "../components/KakaoAds";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -748,6 +749,8 @@ export default function Home() {
                   </div>
 
                   <AnalysisPanel analysis={calcResult.analysis} />
+
+                  <CrossServiceLinks />
                 </>
               )}
 
