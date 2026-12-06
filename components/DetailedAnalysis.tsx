@@ -6,6 +6,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
 import { AdMediumRect, AdBanner100 } from './KakaoAds';
+import CrossServiceLinks from './CrossServiceLinks';
 
 // UI 컴포넌트 직접 정의 (외부 라이브러리 의존성 제거)
 const Card = ({ children, className = "" }: any) => (
@@ -63,7 +64,7 @@ const DetailedAnalysis = ({
   const status = getStability();
 
   return (
-    <div className="max-w-4xl mx-auto p-4 space-y-6">
+    <div className="max-w-4xl mx-auto p-4 pb-36 space-y-6">
       <button 
         onClick={onBack}
         className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1 mb-2"
@@ -123,6 +124,8 @@ const DetailedAnalysis = ({
         <p>• 본 데이터는 입력하신 성적을 바탕으로 산출된 예측치입니다.</p>
         <p>• 실제 입시 결과는 학교별 모집 요강 및 실시간 지원 현황에 따라 달라질 수 있습니다.</p>
       </div>
+
+      <CrossServiceLinks />
     </div>
   );
 };
